@@ -1,0 +1,641 @@
+<title>Side Hustle Tax Slice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one swipeable deck of five story cards under a slim header. A five-wedge cheese wheel in the header fills as you move through the cards. Chunky ink outlines and offset button shadows give it a tactile, playful feel. */
+:root {
+  --bg: #F4F5FB;
+  --surface: #FFFFFF;
+  --ink: #1C1B33;
+  --muted: #5A5974;
+  --line: #DEDFEE;
+  --cheddar: #FFB400;
+  --cheddar-deep: #D98400;
+  --on-cheddar: #2A1D00;
+  --rind: #D9480F;
+  --income: #5B4BDB;
+  --good: #12805C;
+  --bad: #C92A2A;
+  --on-solid: #FFFFFF;
+  --good-tint: #E3F5EE;
+  --bad-tint: #FBE7E7;
+  --focus: #5B4BDB;
+  --display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121127;
+    --surface: #1E1D3A;
+    --ink: #F2F1FF;
+    --muted: #ABAACB;
+    --line: #35345C;
+    --cheddar: #FFC233;
+    --cheddar-deep: #E5A100;
+    --on-cheddar: #2A1D00;
+    --rind: #FF8F55;
+    --income: #A99DFF;
+    --good: #47D9A5;
+    --bad: #FF8383;
+    --on-solid: #10101F;
+    --good-tint: #15372E;
+    --bad-tint: #43212A;
+    --focus: #A99DFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121127;
+  --surface: #1E1D3A;
+  --ink: #F2F1FF;
+  --muted: #ABAACB;
+  --line: #35345C;
+  --cheddar: #FFC233;
+  --cheddar-deep: #E5A100;
+  --on-cheddar: #2A1D00;
+  --rind: #FF8F55;
+  --income: #A99DFF;
+  --good: #47D9A5;
+  --bad: #FF8383;
+  --on-solid: #10101F;
+  --good-tint: #15372E;
+  --bad-tint: #43212A;
+  --focus: #A99DFF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell { max-width: 720px; margin: 0 auto; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.step { margin: 0; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#progress-wheel path { fill: var(--line); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.25s; }
+#progress-wheel path.on { fill: var(--cheddar); }
+#progress-wheel path.now { fill: var(--cheddar-deep); }
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 20px; color: var(--muted); max-width: 52ch; }
+
+/* deck */
+.deck {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+.card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 20px 18px;
+}
+.kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: -6px 0 0;
+  text-wrap: balance;
+}
+.card p { margin: 0; }
+.small { font-size: 0.875rem; color: var(--muted); }
+.grow { margin-top: auto; }
+
+/* buttons */
+.btn {
+  font: inherit;
+  font-weight: 700;
+  color: var(--on-cheddar);
+  background: var(--cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 11px 18px;
+  min-height: 44px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.quiet { background: var(--surface); color: var(--ink); }
+
+/* card 1 */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.pair svg { width: 100%; max-width: 120px; height: auto; }
+.pair figcaption strong { display: block; font-family: var(--display); font-size: 1.05rem; }
+.pair figcaption span { font-size: 0.9rem; color: var(--muted); }
+.callout {
+  background: var(--cheddar);
+  color: var(--on-cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* card 2 */
+.field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; }
+.big-num { font-family: var(--display); font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 36px; margin: 0;
+  background: transparent; cursor: pointer;
+  --pos: 20%;
+}
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--cheddar) var(--pos), var(--line) var(--pos)); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--cheddar); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); margin-top: -10px; }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-weight: 500; color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 14px; min-height: 40px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+.seg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; padding: 8px 18px; min-height: 44px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.donut { position: relative; width: 150px; height: 150px; flex: 0 0 auto; }
+.donut svg { width: 100%; height: 100%; }
+.donut circle { fill: none; stroke-width: 7; transition: stroke-dasharray 0.35s, stroke-dashoffset 0.35s; }
+.donut-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-mid b { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.donut-mid span { font-size: 0.75rem; color: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1 1 200px; min-width: 0; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.legend .sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); flex: 0 0 auto; }
+.legend .lab { flex: 1; min-width: 0; }
+.legend .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stash { font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; }
+
+/* card 3 */
+.rinds { display: grid; gap: 10px; }
+.rind { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
+.rind-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font: inherit; font-weight: 700; text-align: left; color: var(--ink);
+  background: transparent; border: 0; border-radius: 12px;
+  padding: 14px; min-height: 52px; cursor: pointer;
+}
+.rind-btn .plus { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; line-height: 1; background: var(--cheddar); color: var(--on-cheddar); }
+.rind-btn[aria-expanded="true"] .plus { background: var(--ink); color: var(--surface); }
+.rind-panel { padding: 0 14px 14px; color: var(--ink); }
+.rind.open { border-color: var(--ink); }
+
+/* card 4 */
+.quiz-text { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; min-height: 4.8em; }
+.flags { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.flag.red { background: var(--bad); color: var(--on-solid); }
+.flag.green { background: var(--good); color: var(--on-solid); }
+.flag.dim { opacity: 0.35; }
+.flag:disabled { cursor: default; }
+.feedback, .quiz-result { border-radius: 14px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
+.feedback.ok { background: var(--good-tint); }
+.feedback.no { background: var(--bad-tint); }
+.fb-title { font-weight: 700; }
+.level { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
+.quiz-result { background: var(--cheddar); color: var(--on-cheddar); border: 2px solid var(--ink); }
+.quiz-result .btn { background: var(--surface); color: var(--ink); }
+
+/* card 5 */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; min-height: 52px; }
+.check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--cheddar-deep); }
+.check.done { border-color: var(--ink); color: var(--muted); }
+.check.done span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.done-msg { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+
+/* nav + footer */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.nav .btn { padding: 9px 14px; }
+.dots { display: flex; align-items: center; }
+.dot { width: 28px; height: 36px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.dot span { display: block; width: 12px; height: 12px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; transition: width 0.2s, background 0.2s; }
+.dot[aria-current="true"] span { width: 24px; background: var(--cheddar); }
+.fine { margin: 22px 0 0; font-size: 0.8125rem; color: var(--muted); max-width: 62ch; }
+details.sources { margin-top: 10px; font-size: 0.8125rem; color: var(--muted); }
+details.sources summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 32px; }
+details.sources ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+details.sources a { color: var(--ink); text-underline-offset: 2px; }
+
+@media (max-width: 420px) {
+  .card { padding: 18px 14px; }
+  .btn { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg id="progress-wheel" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"></svg>
+      <span class="wordmark">Extra Cheddar</span>
+    </div>
+    <p class="step" id="step-label">Card 1 of 5</p>
+  </header>
+
+  <h1>Your side hustle has a tax slice.</h1>
+  <p class="lede">Follow one year of Alex's side income. Two minutes, one slider, one quiz.</p>
+
+  <div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="Alex's side hustle tax story" tabindex="0">
+
+    <!-- 1 -->
+    <section class="card" aria-label="Card 1 of 5: The setup">
+      <p class="kicker">The setup</p>
+      <h2>Alex made $5,000 on the side.</h2>
+      <p>Alex works a regular job and delivers food on weekends. After gas and other costs, the weekend gig cleared <strong>$5,000 in profit</strong>. Nobody has taken any tax out of it yet.</p>
+      <div class="pair">
+        <figure>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 50 L84.64 70 A40 40 0 1 1 84.64 30 Z" fill="var(--cheddar)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M60 50 L94.64 30 A40 40 0 0 1 94.64 70 Z" fill="none" stroke="var(--rind)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linejoin="round"/>
+          </svg>
+          <figcaption><strong>Day job (W-2)</strong><span>Pre-sliced. Tax comes out before you ever see the money.</span></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="40" fill="var(--cheddar)" stroke="var(--ink)" stroke-width="2.5"/>
+            <path d="M50 50 L84.64 30 M50 50 L84.64 70" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>
+          </svg>
+          <figcaption><strong>Side hustle (1099)</strong><span>A whole wheel. You get all of it, and you cut the tax slice yourself.</span></figcaption>
+        </figure>
+      </div>
+      <p class="callout">1099 money is tax-later money.</p>
+      <div class="grow"><button class="btn" type="button" data-go="1">How big is the slice?</button></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" aria-label="Card 2 of 5: Try it">
+      <p class="kicker">Try it</p>
+      <h2>Slide Alex's profit. Watch the slice.</h2>
+      <div>
+        <div class="field-label"><label for="profit">Hustle profit</label><output class="big-num" id="profit-out" for="profit">$5,000</output></div>
+        <input type="range" id="profit" min="500" max="20000" step="100" value="5000" aria-valuetext="$5,000">
+        <div class="chips" role="group" aria-label="Quick amounts">
+          <button class="chip" type="button" data-v="1000">$1,000</button>
+          <button class="chip" type="button" data-v="5000">$5,000</button>
+          <button class="chip" type="button" data-v="10000">$10,000</button>
+        </div>
+      </div>
+      <div>
+        <div class="seg-row">
+          <span id="rate-label" style="font-weight:700">Alex's next dollars are taxed at</span>
+          <div class="seg" role="group" aria-labelledby="rate-label">
+            <button type="button" id="rate-12" data-rate="0.12" aria-pressed="true">12%</button>
+            <button type="button" id="rate-22" data-rate="0.22" aria-pressed="false">22%</button>
+          </div>
+        </div>
+        <p class="small" style="margin-top:6px">Single filer, 2026. The 12% bracket covers taxable income from $12,401 to $50,400. The 22% bracket covers $50,401 to $105,700.</p>
+      </div>
+      <div class="result">
+        <div class="donut" role="img" id="donut-img" aria-label="Tax slice chart">
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <g transform="rotate(-90 21 21)">
+              <circle cx="21" cy="21" r="15.9155" stroke="var(--line)"/>
+              <circle id="arc-keep" cx="21" cy="21" r="15.9155" stroke="var(--cheddar)"/>
+              <circle id="arc-se" cx="21" cy="21" r="15.9155" stroke="var(--rind)"/>
+              <circle id="arc-inc" cx="21" cy="21" r="15.9155" stroke="var(--income)"/>
+            </g>
+          </svg>
+          <div class="donut-mid"><b id="pct">25%</b><span>tax slice</span></div>
+        </div>
+        <ul class="legend">
+          <li><span class="sw" style="background:var(--rind)"></span><span class="lab">Self-employment tax</span><span class="amt" id="v-se">$706</span></li>
+          <li><span class="sw" style="background:var(--income)"></span><span class="lab">Income tax</span><span class="amt" id="v-inc">$558</span></li>
+          <li><span class="sw" style="background:var(--cheddar)"></span><span class="lab">Yours to keep</span><span class="amt" id="v-keep">$3,736</span></li>
+        </ul>
+      </div>
+      <p class="stash" id="stash" aria-live="polite">Stash about 25 cents of every dollar.</p>
+      <p class="small">Federal taxes only. Half of the self-employment tax comes off Alex's income, and that is already counted. Your state may add its own tax. This is a ballpark, not a bill.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" aria-label="Card 3 of 5: The rinds">
+      <p class="kicker">The rinds</p>
+      <h2>Three things people get wrong.</h2>
+      <p>The fine print is where most first-timers get burned.</p>
+      <div class="rinds">
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb1" aria-expanded="false" aria-controls="rp1"><span>No 1099 showed up. Is the money tax-free?</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp1" hidden>No. For payments made in 2026, a business only has to send a 1099-NEC once it pays you $2,000 or more. It used to be $600. Payment apps and online marketplaces use a different form, the 1099-K, at $20,000 and 200 transactions. Under those lines, the money is still yours to report.</div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb2" aria-expanded="false" aria-controls="rp2"><span>What's the surprise slice?</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp2" hidden>Self-employment tax. It's 15.3% of your net earnings, made of 12.4% Social Security and 2.9% Medicare, figured on 92.35% of your profit. At a job, you and your employer split it and it comes out of your paycheck on its own. On your own, you pay both halves, then deduct half of it from your income tax. The slider already does that math.</div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb3" aria-expanded="false" aria-controls="rp3"><span>Do I pay during the year, or wait for tax time?</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp3" hidden>If you expect to owe $1,000 or more after withholding, you generally pay during the year. The next due date for 2026 income is January 15, 2027. After that it's April 15, June 15, Sept. 15 and mid-January again, moving to the next business day when a date lands on a weekend or holiday. Paying too little by a due date can mean a penalty. Shortcut: ask your day job to withhold more with a new W-4, which can cover it.</div>
+        </div>
+      </div>
+      <p class="small grow" id="rind-count" aria-live="polite">0 of 3 opened</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" aria-label="Card 4 of 5: Quick quiz">
+      <p class="kicker">Quick quiz</p>
+      <h2>Red flag or green flag?</h2>
+      <div id="quiz" style="display:flex;flex-direction:column;gap:14px">
+        <p class="small" id="q-count">Question 1 of 5</p>
+        <p class="quiz-text" id="q-text"></p>
+        <div class="flags" id="q-flags">
+          <button class="btn flag red" id="btn-red" type="button">Red flag</button>
+          <button class="btn flag green" id="btn-green" type="button">Green flag</button>
+        </div>
+        <div class="feedback" id="q-feedback" tabindex="-1" hidden>
+          <p class="fb-title" id="fb-title"></p>
+          <p id="fb-why"></p>
+          <button class="btn quiet" id="q-next" type="button">Next</button>
+        </div>
+        <div class="quiz-result" id="q-result" hidden>
+          <p class="level" id="res-level"></p>
+          <p id="res-text"></p>
+          <button class="btn" id="q-replay" type="button">Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="card" aria-label="Card 5 of 5: Your list">
+      <p class="kicker">Your list</p>
+      <h2>Alex sleeps fine in April. Here's why.</h2>
+      <p>Tick what you've done. Your ticks stay on this device.</p>
+      <ul class="checks" id="checks">
+        <li><label class="check" for="c1"><input type="checkbox" id="c1"><span>Open a separate savings account for your tax slice</span></label></li>
+        <li><label class="check" for="c2"><input type="checkbox" id="c2"><span>Start a mileage log. A notes app counts.</span></label></li>
+        <li><label class="check" for="c3"><input type="checkbox" id="c3"><span>Keep every receipt in one folder</span></label></li>
+        <li><label class="check" for="c4"><input type="checkbox" id="c4"><span>Ask your day job about a new W-4 for more withholding</span></label></li>
+        <li><label class="check" for="c5"><input type="checkbox" id="c5"><span>If you expect to owe $1,000 or more, put Jan. 15, 2027 on your calendar</span></label></li>
+      </ul>
+      <p class="small grow" id="check-count" aria-live="polite">0 of 5 done</p>
+      <p class="done-msg" id="check-done" hidden>All five. Extra sharp.</p>
+    </section>
+  </div>
+
+  <nav class="nav" aria-label="Story navigation">
+    <button class="btn quiet" type="button" id="prev">&larr; Back</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" type="button" id="next">Next &rarr;</button>
+  </nav>
+
+  <p class="fine">Educational, not personal tax advice. Figures are federal, for a single filer in the 2026 tax year, as of Dec. 4, 2026. Alex is made up. Your state may add its own tax. For anything tricky, ask a tax pro or use tax software.</p>
+  <details class="sources">
+    <summary>Sources</summary>
+    <ul>
+      <li><a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" target="_blank" rel="noopener">IRS: Self-employment tax</a></li>
+      <li><a href="https://www.irs.gov/faqs/estimated-tax" target="_blank" rel="noopener">IRS: Estimated tax FAQs</a></li>
+      <li><a href="https://www.irs.gov/node/87791" target="_blank" rel="noopener">IRS: Instructions for Forms 1099-MISC and 1099-NEC</a></li>
+      <li><a href="https://www.nerdwallet.com/taxes/learn/2026-tax-brackets" target="_blank" rel="noopener">NerdWallet: 2026 tax brackets</a></li>
+      <li><a href="https://www.nerdwallet.com/taxes/learn/self-employment-tax" target="_blank" rel="noopener">NerdWallet: Self-employment tax</a></li>
+      <li><a href="https://www.journalofaccountancy.com/news/2026/jul/irs-raises-standard-mileage-rates-for-remainder-of-2026/" target="_blank" rel="noopener">Journal of Accountancy: 2026 mileage rates</a></li>
+      <li><a href="https://www.avalara.com/us/en/blog/house-approves-new-1099-thresholds.html" target="_blank" rel="noopener">Avalara: 1099 thresholds</a></li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+  /* ---------- deck + progress wheel ---------- */
+  var deck = $('#deck'), cards = $$('.card', deck), total = cards.length;
+  var wheel = $('#progress-wheel'), wedges = [];
+  var NS = 'http://www.w3.org/2000/svg';
+  for (var i = 0; i < total; i++) {
+    var a0 = (-90 + i * 72 + 3) * Math.PI / 180, a1 = (-90 + (i + 1) * 72 - 3) * Math.PI / 180, r = 21, c = 24;
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M' + c + ' ' + c + ' L' + (c + r * Math.cos(a0)).toFixed(2) + ' ' + (c + r * Math.sin(a0)).toFixed(2) +
+      ' A' + r + ' ' + r + ' 0 0 1 ' + (c + r * Math.cos(a1)).toFixed(2) + ' ' + (c + r * Math.sin(a1)).toFixed(2) + ' Z');
+    wheel.appendChild(p);
+    wedges.push(p);
+  }
+  var dotsEl = $('#dots'), dots = [];
+  var titles = ['The setup', 'Try it', 'The rinds', 'Quick quiz', 'Your list'];
+  cards.forEach(function (_, idx) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.setAttribute('aria-label', 'Go to card ' + (idx + 1) + ': ' + titles[idx]);
+    b.appendChild(document.createElement('span'));
+    b.addEventListener('click', function () { goTo(idx); });
+    dotsEl.appendChild(b); dots.push(b);
+  });
+  var visited = { 0: true }, current = 0;
+  var prevBtn = $('#prev'), nextBtn = $('#next'), stepLabel = $('#step-label');
+
+  function setCurrent(i) {
+    current = i; visited[i] = true;
+    wedges.forEach(function (w, k) { w.classList.toggle('on', !!visited[k]); w.classList.toggle('now', k === i); });
+    dots.forEach(function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    stepLabel.textContent = 'Card ' + (i + 1) + ' of ' + total;
+    prevBtn.disabled = i === 0;
+    nextBtn.innerHTML = i === total - 1 ? 'Start over' : 'Next &rarr;';
+  }
+  function goTo(i) {
+    i = Math.max(0, Math.min(total - 1, i));
+    deck.scrollTo({ left: cards[i].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    setCurrent(i);
+  }
+  var ticking = false;
+  deck.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var step = total > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : deck.clientWidth;
+      var idx = Math.max(0, Math.min(total - 1, Math.round(deck.scrollLeft / step)));
+      if (idx !== current) setCurrent(idx);
+    });
+  }, { passive: true });
+  window.addEventListener('resize', function () { deck.scrollTo({ left: cards[current].offsetLeft, behavior: 'auto' }); });
+  prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  nextBtn.addEventListener('click', function () { goTo(current === total - 1 ? 0 : current + 1); });
+  deck.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+  });
+  $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { goTo(Number(b.getAttribute('data-go'))); }); });
+  setCurrent(0);
+
+  /* ---------- card 2: the slice ---------- */
+  var slider = $('#profit'), out = $('#profit-out');
+  var rate = 0.12;
+  function arc(id, from, len) {
+    var el = document.getElementById(id);
+    el.style.strokeDasharray = len + ' ' + (100 - len);
+    el.style.strokeDashoffset = String(-from);
+  }
+  function update() {
+    var prof = Number(slider.value);
+    var se = prof * 0.9235 * 0.153;                 /* 15.3% on 92.35% of profit */
+    var inc = (prof - se / 2) * rate;               /* half of SE tax is deducted first */
+    var seR = Math.round(se), incR = Math.round(inc);
+    var tax = seR + incR, keep = prof - tax;
+    var pct = Math.round(tax / prof * 100);
+    var seF = seR / prof * 100, incF = incR / prof * 100, keepF = 100 - seF - incF;
+    arc('arc-se', 0, seF); arc('arc-inc', seF, incF); arc('arc-keep', seF + incF, keepF);
+    out.textContent = money.format(prof);
+    slider.setAttribute('aria-valuetext', money.format(prof));
+    slider.style.setProperty('--pos', ((prof - slider.min) / (slider.max - slider.min) * 100) + '%');
+    $('#v-se').textContent = money.format(seR);
+    $('#v-inc').textContent = money.format(incR);
+    $('#v-keep').textContent = money.format(keep);
+    $('#pct').textContent = pct + '%';
+    $('#stash').textContent = 'Stash about ' + pct + ' cents of every dollar.';
+    $('#donut-img').setAttribute('aria-label', 'Of ' + money.format(prof) + ', about ' + pct + ' percent goes to tax: ' + money.format(seR) + ' self-employment tax and ' + money.format(incR) + ' income tax. You keep ' + money.format(keep) + '.');
+    $$('.chip').forEach(function (ch) { ch.setAttribute('aria-pressed', String(Number(ch.getAttribute('data-v')) === prof)); });
+  }
+  slider.addEventListener('input', update);
+  $$('.chip').forEach(function (ch) { ch.addEventListener('click', function () { slider.value = ch.getAttribute('data-v'); update(); }); });
+  $$('[data-rate]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rate = Number(b.getAttribute('data-rate'));
+      $$('[data-rate]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      update();
+    });
+  });
+  update();
+
+  /* ---------- card 3: rinds ---------- */
+  var opened = {};
+  $$('.rind-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      btn.querySelector('.plus').textContent = isOpen ? '+' : '−';
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = isOpen;
+      btn.parentNode.classList.toggle('open', !isOpen);
+      if (!isOpen) opened[btn.id] = true;
+      var n = Object.keys(opened).length;
+      $('#rind-count').textContent = n === 3 ? 'All three opened. Nice.' : n + ' of 3 opened';
+    });
+  });
+
+  /* ---------- card 4: quiz ---------- */
+  var Q = [
+    { t: 'Alex uses the standard mileage rate and also deducts gas receipts for the same car.', flag: 'red',
+      why: 'The standard rate already counts gas, maintenance and wear. Generally you pick one method per vehicle, the rate or your actual costs, not both.' },
+    { t: 'Alex expects to owe about $600 on the side income after withholding, so skips quarterly payments.', flag: 'green',
+      why: 'The IRS generally expects estimated payments only if you will owe $1,000 or more. Alex should still set the $600 aside for April.' },
+    { t: 'Alex made $350 in profit and figures the $400 line means it never has to be reported.', flag: 'red',
+      why: 'Under about $433 of profit, self-employment tax does not apply. But it is still income. If Alex files for any reason, it goes on the return.' },
+    { t: 'Alex asked the day job to withhold more tax with a new W-4.', flag: 'green',
+      why: 'The IRS says enough withholding can cover tax on side income, so Alex may not need quarterly payments. Run the numbers first.' },
+    { t: 'Alex deducts the whole phone bill, though the phone is about 40% for the gig.', flag: 'red',
+      why: 'Only the business-use share is deductible. Keep a simple note of how you worked out the percentage.' }
+  ];
+  var qi = 0, score = 0, answered = false;
+  var qText = $('#q-text'), qCount = $('#q-count'), flags = $('#q-flags'), fb = $('#q-feedback'), res = $('#q-result');
+  var bRed = $('#btn-red'), bGreen = $('#btn-green');
+  function renderQ() {
+    answered = false;
+    qCount.textContent = 'Question ' + (qi + 1) + ' of ' + Q.length;
+    qText.textContent = Q[qi].t;
+    flags.hidden = false; fb.hidden = true; res.hidden = true;
+    [bRed, bGreen].forEach(function (b) { b.disabled = false; b.classList.remove('dim'); });
+  }
+  function answer(flag) {
+    if (answered) return;
+    answered = true;
+    var q = Q[qi], ok = flag === q.flag;
+    if (ok) score++;
+    bRed.disabled = bGreen.disabled = true;
+    (flag === 'red' ? bGreen : bRed).classList.add('dim');
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    $('#fb-title').textContent = (ok ? 'Right call. ' : 'Not quite. ') + 'That one is a ' + q.flag + ' flag.';
+    $('#fb-why').textContent = q.why;
+    $('#q-next').textContent = qi === Q.length - 1 ? 'See my sharpness' : 'Next';
+    fb.hidden = false;
+    fb.focus({ preventScroll: true });
+  }
+  function showResult() {
+    flags.hidden = true; fb.hidden = true; res.hidden = false;
+    qCount.textContent = 'Done';
+    qText.textContent = '';
+    var level = score === Q.length ? 'Extra sharp' : score === Q.length - 1 ? 'Sharp' : score === Q.length - 2 ? 'Medium' : 'Mild';
+    var line = score === Q.length ? 'You could explain this to a friend.' : score === Q.length - 1 ? 'One catch got past you. Check the rinds again.' : score === Q.length - 2 ? 'Halfway there. The rinds card has the missing pieces.' : 'Worth another pass through the rinds, then try again.';
+    $('#res-level').textContent = level + ': ' + score + ' of ' + Q.length;
+    $('#res-text').textContent = line;
+  }
+  bRed.addEventListener('click', function () { answer('red'); });
+  bGreen.addEventListener('click', function () { answer('green'); });
+  $('#q-next').addEventListener('click', function () { qi++; if (qi >= Q.length) showResult(); else renderQ(); });
+  $('#q-replay').addEventListener('click', function () { qi = 0; score = 0; renderQ(); });
+  renderQ();
+
+  /* ---------- card 5: checklist ---------- */
+  var KEY = 'extracheddar-tax-slice-checklist';
+  function load() { try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable */ } }
+  var state = load();
+  var boxes = $$('#checks input');
+  function paintChecks() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      if (b.checked) n++;
+      b.closest('.check').classList.toggle('done', b.checked);
+    });
+    $('#check-count').textContent = n + ' of ' + boxes.length + ' done';
+    $('#check-done').hidden = n !== boxes.length;
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.id];
+    b.addEventListener('change', function () { state[b.id] = b.checked; save(state); paintChecks(); });
+  });
+  paintChecks();
+})();
+</script>

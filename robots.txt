@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://extracheddar.com/sitemap.xml

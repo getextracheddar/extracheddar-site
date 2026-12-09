@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Extra Cheddar site builder. Plain Python 3, no installs.
+Run:  python3 build.py      Output goes to public/ (deploy that folder).
+Edit content in the CONTENT section below or in src/articles/*.md, then rebuild."""
+import re, shutil, html, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC, OUT = ROOT / "src", ROOT / "public"
+DOMAIN = "https://extracheddar.com"
+EMAIL = "hello@extracheddar.com"
+HANDLE = "@getextracheddar"
+TODAY = datetime.date.today().isoformat()
+
+# ---------------- CONTENT ----------------
+PILLARS = {
+ "earn": ("Earn", "Side hustles, gig math and the taxes that come with them.",
+   ["ten-side-hustles","seasonal-jobs","gig-take-home","what-to-charge","mileage-log","side-hustle-tax-slice","first-return","temp-job-questions"]),
+ "keep": ("Keep", "Budgets, subscriptions and the cost of moving out. Keep more of what you make.",
+   ["uneven-income-budget","build-your-wheel","subscription-cleanout","move-in-costs","where-to-keep-cash"]),
+ "grow": ("Grow", "Credit and retirement basics, minus the lecture.",
+   ["credit-score-basics","roth-vs-saving"]),
+ "save": ("Save", "Free money, discounts and what cashback is really worth.",
+   ["free-money-list","cashback-reality-check"]),
+}
+TOOLS = {  # slug: (description)
+ "ten-side-hustles":"Ten ways to start earning with no money up front, with the catch for each.",
+ "seasonal-jobs":"What's hiring this month, and what the seasonal catch is.",
+ "gig-take-home":"What a gig app pays after fuel, wear and tax. Often less than it looks.",
+ "what-to-charge":"Turn the pay you want into a price you can quote.",
+ "mileage-log":"Log business miles for the tax deduction.",
+ "side-hustle-tax-slice":"How much of each payment to set aside for tax.",
+ "first-return":"Do you have to file? Find out in about a minute.",
+ "temp-job-questions":"Questions to ask before you say yes to a temp job.",
+ "uneven-income-budget":"A budget that works when every month pays differently.",
+ "build-your-wheel":"Plan your emergency fund, The Wheel, one wedge at a time.",
+ "subscription-cleanout":"Find the subscriptions you forgot you pay for.",
+ "move-in-costs":"What moving out really costs before the first night.",
+ "where-to-keep-cash":"Savings, checking or something else? Where your cash earns the most.",
+ "credit-score-basics":"What moves your score and what doesn't.",
+ "roth-vs-saving":"Roth IRA or plain savings? A quick way to think it through.",
+ "free-money-list":"Discounts, credits and freebies you may be missing.",
+ "cashback-reality-check":"Is that cashback app worth your time? Do the math.",
+}
+ABOUT = """<h1>About</h1>
+<p class="lede">Money stuff, minus the snooze.</p>
+<p>Extra Cheddar is for people in their first stretch of earning: a first real job, a first apartment, a first side hustle. If you're 18 or older and nobody ever walked you through this stuff, you're in the right place.</p>
+<p>We explain how money works in plain words, with a joke when it helps and none when it doesn't. We don't tell you what to buy, and we don't promise you'll get rich. We show you the math, say the catch out loud and let you decide.</p>
+<h2>What you'll find here</h2>
+<ul>
+<li><b>Earn:</b> side hustles, gig work, temp and seasonal jobs, and what they really pay after fees and taxes.</li>
+<li><b>Keep:</b> budgets that survive an uneven month, an emergency fund, and the costs nobody warns you about.</li>
+<li><b>Grow:</b> credit scores and first investing, explained without the jargon.</li>
+<li><b>Save:</b> discounts, cashback and the subscriptions you forgot you pay for.</li>
+</ul>
+<p>Every page has a tool you can use: a calculator, a checklist or a quick game. Whatever you type into them stays on your device.</p>
+<h2>How we talk about cheese</h2>
+<p>The cheese is seasoning. Cheddar is money. The Rind is the fine print, and we read it so you don't have to guess. A Slice is a small step you can actually do. The Wheel is your emergency fund.</p>
+<h2>Who's behind it</h2>
+<!-- TODO: final wording depends on how the host is credited. Current text is the approved draft A. -->
+<p>I started Extra Cheddar because money advice for people in their first stretch of earning is either boring or aimed at someone with a bigger paycheck and a better pension. I'm not a financial advisor. I read the sources, run the math, say the catch out loud and link everything so you can check me. If I got something wrong, tell me.</p>
+<p>Questions or corrections? Write to <a href="mailto:%(e)s">%(e)s</a>. If we got a number wrong, we want to know.</p>""" % {"e": EMAIL}
+AFFILIATES_LIVE = False  # set True once any affiliate link is on the site
+AFF = """<h2>Affiliate links</h2>
+<p>Some links on Extra Cheddar are affiliate links. If you sign up or buy through one, we may earn a commission at no extra cost to you. We'll say so right where the link is, not only on this page. Affiliate links never change what we say about a product, and we'll tell you the downsides too.</p>
+"""
+DISCLOSURES = """<h1>Disclosures</h1>
+<h2>Not financial, tax or legal advice</h2>
+<p>Everything on Extra Cheddar is educational. We're not financial advisors, tax professionals or lawyers, and nothing here is advice for your specific situation. Rules, rates and limits change, and they differ by state. Before a big decision, check the source we link to or talk to a professional. Free help exists: the IRS runs free tax-prep sites (VITA) for people who qualify.</p>
+%(aff)s<h2>Where our numbers come from</h2>
+<p>We link to the source for every number, such as the IRS, the Department of Labor, the CFPB and the FTC. Each tool shows the date its numbers were last checked. Examples with made-up characters, like Alex, are labeled as made up. Where something is our own suggestion and not a sourced rule, we label it "Our suggestion."</p>
+<h2>Your data</h2>
+<p>The tools run in your browser and keep what you enter on your own device. We don't ask you for an account, and we don't collect your numbers.</p>
+<!-- TODO: if you add a newsletter, analytics or cookies, describe them here in plain words. -->
+<h2>Who it's for</h2>
+<p>Extra Cheddar is for adults, 18 and older.</p>
+<h2>Contact</h2>
+<p>Corrections, questions or press: <a href="mailto:%(e)s">%(e)s</a>.</p>""" % {"e": EMAIL, "aff": AFF if AFFILIATES_LIVE else ""}
+
+# ---------------- HELPERS ----------------
+warnings = []
+def esc(s): return html.escape(s, quote=True)
+
+def inline(t):
+    t = esc(t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: '<a href="%s">%s</a>' % (m.group(2), m.group(1)), t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"(?<![\w*])\*(.+?)\*(?![\w*])", r"<i>\1</i>", t)
+    return t
+
+def md(text):
+    out, para, lst, rows = [], [], None, []
+    def tbl():
+        nonlocal rows
+        if not rows: return
+        cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows if not re.match(r"^\|[\s|:-]+\|$", r)]
+        h = "<thead><tr>%s</tr></thead>" % "".join("<th>%s</th>" % inline(c) for c in cells[0])
+        b = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % inline(c) for c in r) for r in cells[1:])
+        out.append('<div class="tbl"><table>%s<tbody>%s</tbody></table></div>' % (h, b)); rows = []
+    def flush():
+        nonlocal para
+        if para: out.append("<p>%s</p>" % inline(" ".join(para))); para = []
+    def endlist():
+        nonlocal lst
+        if lst: out.append("</%s>" % lst); lst = None
+    for line in text.split("\n"):
+        s = line.rstrip()
+        if rows and not s.startswith("|"): tbl()
+        if not s.strip(): flush(); endlist(); continue
+        m = re.match(r"(#{2,3}) (.+)", s)
+        if m: flush(); endlist(); n = len(m.group(1)); out.append("<h%d>%s</h%d>" % (n, inline(m.group(2)), n)); continue
+        m = re.match(r"(?:- (\[[ x]\] )?|\d+\. )(.+)", s)
+        if m:
+            flush(); kind = "ol" if re.match(r"\d+\.", s) else "ul"
+            if lst != kind: endlist(); out.append("<%s>" % kind); lst = kind
+            box = m.group(1)
+            if box: out.append('<li class="task">%s %s</li>' % ("☑" if "x" in box else "☐", inline(m.group(2))))
+            else: out.append("<li>%s</li>" % inline(m.group(2)))
+            continue
+        if s.startswith("|"):
+            flush(); endlist(); rows.append(s); continue
+        endlist(); para.append(s)
+    flush(); endlist(); tbl()
+    return "\n".join(out)
+
+def nav(path_prefix="/"):
+    return ('<header class="top"><div class="wrap wide"><a class="logo" href="/"><i></i>Extra Cheddar</a><nav>'
+            '<a href="/earn/">Earn</a><a href="/keep/">Keep</a><a href="/grow/">Grow</a><a href="/save/">Save</a>'
+            '<a href="/tools/">Tools</a><a href="/articles/">Articles</a></nav></div></header>')
+
+FOOT = ('<footer><div class="wrap wide"><p>Extra Cheddar is educational, not tax, legal or financial advice. For ages 18+.</p>'
+        '<p><a href="/about/">About</a> · <a href="/disclosures/">Disclosures</a> · <a href="mailto:%s">%s</a> · %s</p></div></footer>' % (EMAIL, EMAIL, HANDLE))
+
+HEAD_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">')
+
+def page(path, title, desc, body, wide=False, jsonld="", noindex=False):
+    full_title = title if title == "Extra Cheddar" else title + " | Extra Cheddar"
+    canon = DOMAIN + path
+    h = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+         '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">'
+         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+         '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:type" content="website">'
+         '%s<link rel="stylesheet" href="/site.css">%s</head><body>%s<main class="wrap%s">%s</main>%s</body></html>') % (
+         esc(full_title), esc(desc), canon, esc(full_title), esc(desc), canon, HEAD_FONTS, "<meta name=robots content=noindex>" if noindex else "", nav(), " wide" if wide else "", body, FOOT)
+    write(path, h)
+
+SITEMAP = []
+def write(path, content, sitemap=True):
+    p = OUT / path.lstrip("/")
+    if path.endswith("/"): p = p / "index.html"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+    if sitemap and p.name == "index.html": SITEMAP.append(path)
+
+def tool_title(slug):
+    t = re.search(r"<title>([^<]*)</title>", (SRC/"tools"/(slug+".html")).read_text(encoding="utf-8"))
+    return html.unescape(t.group(1)).strip()
+
+def tiles(slugs):
+    return '<div class="grid">' + "".join('<a class="tile" href="/tools/%s/"><b>%s</b><span>%s</span></a>' % (s, esc(tool_title(s)), esc(TOOLS[s])) for s in slugs) + "</div>"
+
+# ---------------- BUILD ----------------
+def build():
+    if OUT.exists(): shutil.rmtree(OUT)
+    OUT.mkdir()
+    shutil.copy(ROOT/"site.css", OUT/"site.css")
+    write("/favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFB400" stroke="#1C1B33" stroke-width="4"/><circle cx="22" cy="24" r="5" fill="#1C1B33"/><circle cx="40" cy="38" r="6" fill="#1C1B33"/><circle cx="26" cy="44" r="3" fill="#1C1B33"/></svg>', False)
+
+    pillar_of = {s: k for k, v in PILLARS.items() for s in v[2]}
+    # tools
+    for slug in TOOLS:
+        raw = (SRC/"tools"/(slug+".html")).read_text(encoding="utf-8")
+        head, _, rest = raw.partition('<div class="shell">')
+        if not rest: warnings.append("No shell marker in " + slug); continue
+        title = tool_title(slug)
+        pk = pillar_of[slug]; pname = PILLARS[pk][0]
+        head = head.replace("<title>%s</title>" % html.escape(title, quote=False), "<title>%s | Extra Cheddar</title>" % esc(title), 1)
+        head = head.replace("<title>%s</title>" % title, "<title>%s | Extra Cheddar</title>" % esc(title), 1)
+        meta = ('<meta name="description" content="%s"><link rel="canonical" href="%s/tools/%s/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">' % (esc(TOOLS[slug]), DOMAIN, slug))
+        pre = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+               '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>' + meta)
+        bar = ('<div class="xc-bar"><a href="/">Extra Cheddar</a><a href="/%s/">%s</a><a href="/tools/">All tools</a></div>'
+               '<style>.xc-bar{background:#fff;color:#1C1B33;border-bottom:1.5px solid #1C1B33;font:700 14px system-ui,sans-serif;padding:8px 16px;display:flex;gap:16px;flex-wrap:wrap}.xc-bar a{color:#1C1B33;text-decoration:none}.xc-bar a:hover{text-decoration:underline}</style>') % (pk, pname)
+        write("/tools/%s/" % slug, pre + head + "</head><body>" + bar + '<div class="shell">' + rest.replace("</body>","").replace("</html>","") + FOOT.replace("<footer>", '<footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif">', 1) + "</body></html>")
+        if "</head>" in rest or "<body" in rest: warnings.append("Tool %s has stray html/body tags" % slug)
+
+    # articles
+    arts = []
+    for f in sorted((SRC/"articles").glob("*.md")):
+        txt = f.read_text(encoding="utf-8"); meta, _, body = txt.partition("\n\n")
+        m = dict(l.split(": ", 1) for l in meta.split("\n") if ": " in l)
+        m["slug"] = f.stem; arts.append((m, body))
+    for m, body in arts:
+        sl = m["slug"]; tl = m.get("tool")
+        extra = ('<div class="note"><b>Try the tool:</b> <a href="/tools/%s/">%s</a></div>' % (tl, esc(tool_title(tl)))) if tl else ""
+        d = m.get("date", TODAY)
+        b = '<article><p class="tag">%s</p><h1>%s</h1><p class="meta">Updated %s · Educational, not advice</p>%s%s</article>' % (esc(m.get("pillar","")), esc(m["title"]), d, extra, md(body))
+        ld = ""
+        page("/articles/%s/" % sl, m["title"], m["description"], b)
+    cards = '<div class="grid">' + "".join('<a class="tile" href="/articles/%s/"><span class="tag">%s</span><b>%s</b><span>%s</span></a>' % (m["slug"], esc(m.get("pillar","")), esc(m["title"]), esc(m["description"])) for m, _ in arts) + "</div>"
+    page("/articles/", "Articles", "Short, honest money articles for first earners and side hustlers.", '<h1>Articles</h1><p class="lede">Short, honest and a little funny.</p>' + (cards if arts else "<p>Coming soon.</p>"))
+
+    # pillars
+    for k, (name, blurb, slugs) in PILLARS.items():
+        rel = [(m, b) for m, b in arts if m.get("pillar","").lower().startswith(name.lower()) or (m.get("tool") in slugs)]
+        a = ('<h2>Articles</h2><div class="grid">' + "".join('<a class="tile" href="/articles/%s/"><b>%s</b><span>%s</span></a>' % (m["slug"], esc(m["title"]), esc(m["description"])) for m, _ in rel) + "</div>") if rel else ""
+        page("/%s/" % k, name, blurb, '<div class="hero"><h1>%s</h1><p class="lede">%s</p></div><h2>Tools</h2>%s%s' % (name, esc(blurb), tiles(slugs), a), wide=True)
+
+    # tools index
+    sections = "".join('<h2>%s</h2>%s' % (v[0], tiles(v[2])) for v in PILLARS.values())
+    page("/tools/", "Tools", "Seventeen free tools for side hustles, saving and first-earner money. They run in your browser.", '<div class="hero"><h1>Tools</h1><p class="lede">Seventeen free tools. They run in your browser and keep what you type on your device.</p></div>' + sections, wide=True)
+
+    # home
+    feat = ["first-return","side-hustle-tax-slice","mileage-log","free-money-list"]
+    pil = '<div class="grid">' + "".join('<a class="tile" href="/%s/"><b>%s</b><span>%s</span></a>' % (k, v[0], esc(v[1])) for k, v in PILLARS.items()) + "</div>"
+    home = ('<div class="hero"><h1>Money stuff, minus the snooze.</h1><p class="lede">Earn more. Keep more. Have fun. Short, honest tools and articles for side hustles, saving and your first real paycheck.</p>'
+            '<p><a class="btn" href="/tools/">Try a tool</a></p></div>'
+            '<h2>Tax season? Start here</h2>' + tiles(feat) + '<h2>Four ways in</h2>' + pil +
+            '<div class="band"><p><b>Our one rule:</b> say the catch out loud. Every page tells you where the catch is. We call it The Rind.</p></div>'
+            '<h2>Follow along</h2><p>Short videos and posts at <b>%s</b>.</p>'
+            '<!-- NEWSLETTER: paste the newsletter signup embed here once the tool is chosen -->') % HANDLE
+    page("/", "Extra Cheddar", "Money stuff, minus the snooze. Free tools and short articles on side hustles, saving and first-earner money for adults 18+.", home, wide=True)
+    page("/about/", "About", "What Extra Cheddar is and who it's for.", ABOUT)
+    page("/disclosures/", "Disclosures", "Educational-only notice, where our numbers come from and how we handle your data.", DISCLOSURES)
+    for blk, nm in ((ABOUT,"About"),(DISCLOSURES,"Disclosures")):
+        for t in re.findall(r"<!-- TODO: ([^>]*?) -->", blk): warnings.append("%s page: %s" % (nm, t))
+    write("/404.html", '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found | Extra Cheddar</title>%s<link rel="stylesheet" href="/site.css"></head><body>%s<main class="wrap"><h1>That page got eaten.</h1><p class="lede">Try the <a href="/tools/">tools</a> or go <a href="/">home</a>.</p></main>%s</body></html>' % (HEAD_FONTS, nav(), FOOT), False)
+    write("/robots.txt", "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % DOMAIN, False)
+    write("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join("<url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (DOMAIN, p, TODAY) for p in SITEMAP) + "</urlset>\n", False)
+    # placeholder scan
+    for p in OUT.rglob("*.html"):
+        if "claude.ai/artifact" in p.read_text(encoding="utf-8"): warnings.append("claude.ai link in " + str(p.relative_to(OUT)))
+    print("Built %d pages into %s" % (len(SITEMAP), OUT))
+    for w in warnings: print("WARNING:", w)
+
+if __name__ == "__main__": build()
