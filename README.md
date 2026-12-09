@@ -30,7 +30,10 @@ Create `src/articles/my-article.md`:
 ## Add a tool
 Put the HTML file in `src/tools/`, then add its slug to `TOOLS` (one-line description) and to a pillar in `PILLARS` in `build.py`.
 
-## Publish (Cloudflare Pages or Netlify)
+## Publish (Cloudflare Workers, static assets)
+The `wrangler.jsonc` file tells Cloudflare to publish the `public` folder. In Cloudflare, build command: empty. Deploy command: `npx wrangler deploy`.
+
+## Publish (other hosts: Cloudflare Pages or Netlify)
 1. Create a free GitHub account and a new repository. Upload this whole folder.
 2. In Cloudflare Pages or Netlify, choose "Connect to Git" and pick the repository.
 3. Build command: `python3 build.py`. Output folder: `public`. (Or skip the build and publish the committed `public` folder as is.)

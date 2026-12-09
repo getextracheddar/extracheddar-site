@@ -1,0 +1,620 @@
+<title>The Free Money List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one swipeable deck of five story cards under a slim header. A five-wedge cheese wheel in the header fills as you move through the cards. Chunky ink outlines and offset button shadows give it a tactile, playful feel. */
+:root {
+  --bg: #F4F5FB;
+  --surface: #FFFFFF;
+  --ink: #1C1B33;
+  --muted: #5A5974;
+  --line: #DEDFEE;
+  --cheddar: #FFB400;
+  --cheddar-deep: #D98400;
+  --on-cheddar: #2A1D00;
+  --rind: #D9480F;
+  --income: #5B4BDB;
+  --good: #12805C;
+  --bad: #C92A2A;
+  --on-solid: #FFFFFF;
+  --good-tint: #E3F5EE;
+  --bad-tint: #FBE7E7;
+  --focus: #5B4BDB;
+  --display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121127;
+    --surface: #1E1D3A;
+    --ink: #F2F1FF;
+    --muted: #ABAACB;
+    --line: #35345C;
+    --cheddar: #FFC233;
+    --cheddar-deep: #E5A100;
+    --on-cheddar: #2A1D00;
+    --rind: #FF8F55;
+    --income: #A99DFF;
+    --good: #47D9A5;
+    --bad: #FF8383;
+    --on-solid: #10101F;
+    --good-tint: #15372E;
+    --bad-tint: #43212A;
+    --focus: #A99DFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121127;
+  --surface: #1E1D3A;
+  --ink: #F2F1FF;
+  --muted: #ABAACB;
+  --line: #35345C;
+  --cheddar: #FFC233;
+  --cheddar-deep: #E5A100;
+  --on-cheddar: #2A1D00;
+  --rind: #FF8F55;
+  --income: #A99DFF;
+  --good: #47D9A5;
+  --bad: #FF8383;
+  --on-solid: #10101F;
+  --good-tint: #15372E;
+  --bad-tint: #43212A;
+  --focus: #A99DFF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell { max-width: 720px; margin: 0 auto; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.step { margin: 0; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#progress-wheel path { fill: var(--line); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.25s; }
+#progress-wheel path.on { fill: var(--cheddar); }
+#progress-wheel path.now { fill: var(--cheddar-deep); }
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 20px; color: var(--muted); max-width: 52ch; }
+
+/* deck */
+.deck {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+.card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 20px 18px;
+}
+.kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: -6px 0 0;
+  text-wrap: balance;
+}
+.card p { margin: 0; }
+.small { font-size: 0.875rem; color: var(--muted); }
+.grow { margin-top: auto; }
+
+/* buttons */
+.btn {
+  font: inherit;
+  font-weight: 700;
+  color: var(--on-cheddar);
+  background: var(--cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 11px 18px;
+  min-height: 44px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.quiet { background: var(--surface); color: var(--ink); }
+
+/* card 1 */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.pair svg { width: 100%; max-width: 120px; height: auto; }
+.pair figcaption strong { display: block; font-family: var(--display); font-size: 1.05rem; }
+.pair figcaption span { font-size: 0.9rem; color: var(--muted); }
+.callout {
+  background: var(--cheddar);
+  color: var(--on-cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* card 2 */
+.field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; }
+.big-num { font-family: var(--display); font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 36px; margin: 0;
+  background: transparent; cursor: pointer;
+  --pos: 20%;
+}
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--cheddar) var(--pos), var(--line) var(--pos)); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--cheddar); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); margin-top: -10px; }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-weight: 500; color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 14px; min-height: 40px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+.seg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; padding: 8px 18px; min-height: 44px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.donut { position: relative; width: 150px; height: 150px; flex: 0 0 auto; }
+.donut svg { width: 100%; height: 100%; }
+.donut circle { fill: none; stroke-width: 7; transition: stroke-dasharray 0.35s, stroke-dashoffset 0.35s; }
+.donut-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-mid b { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.donut-mid span { font-size: 0.75rem; color: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1 1 200px; min-width: 0; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.legend .sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); flex: 0 0 auto; }
+.legend .lab { flex: 1; min-width: 0; }
+.legend .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stash { font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; }
+
+/* card 3 */
+.rinds { display: grid; gap: 10px; }
+.rind { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
+.rind-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font: inherit; font-weight: 700; text-align: left; color: var(--ink);
+  background: transparent; border: 0; border-radius: 12px;
+  padding: 14px; min-height: 52px; cursor: pointer;
+}
+.rind-btn .plus { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; line-height: 1; background: var(--cheddar); color: var(--on-cheddar); }
+.rind-btn[aria-expanded="true"] .plus { background: var(--ink); color: var(--surface); }
+.rind-panel { padding: 0 14px 14px; color: var(--ink); }
+.rind.open { border-color: var(--ink); }
+
+/* card 4 */
+.quiz-text { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; min-height: 4.8em; }
+.flags { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.flag.red { background: var(--bad); color: var(--on-solid); }
+.flag.green { background: var(--good); color: var(--on-solid); }
+.flag.dim { opacity: 0.35; }
+.flag:disabled { cursor: default; }
+.feedback, .quiz-result { border-radius: 14px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
+.feedback.ok { background: var(--good-tint); }
+.feedback.no { background: var(--bad-tint); }
+.fb-title { font-weight: 700; }
+.level { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
+.quiz-result { background: var(--cheddar); color: var(--on-cheddar); border: 2px solid var(--ink); }
+.quiz-result .btn { background: var(--surface); color: var(--ink); }
+
+/* card 5 */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; min-height: 52px; }
+.check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--cheddar-deep); }
+.check.done { border-color: var(--ink); color: var(--muted); }
+.check.done span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.done-msg { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+
+/* nav + footer */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.nav .btn { padding: 9px 14px; }
+.dots { display: flex; align-items: center; }
+.dot { width: 28px; height: 36px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.dot span { display: block; width: 12px; height: 12px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; transition: width 0.2s, background 0.2s; }
+.dot[aria-current="true"] span { width: 24px; background: var(--cheddar); }
+.fine { margin: 22px 0 0; font-size: 0.8125rem; color: var(--muted); max-width: 62ch; }
+details.sources { margin-top: 10px; font-size: 0.8125rem; color: var(--muted); }
+details.sources summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 32px; }
+details.sources ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+details.sources a { color: var(--ink); text-underline-offset: 2px; }
+
+@media (max-width: 420px) {
+  .card { padding: 18px 14px; }
+  .btn { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+.bar { height: 14px; border-radius: 8px; background: var(--line); border: 1.5px solid var(--ink); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--cheddar); transition: width 0.35s; }
+.goal-num { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare > div { border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px; min-width: 0; }
+.compare .bad { background: var(--bad-tint); }
+.compare .ok { background: var(--good-tint); }
+.compare b { display: block; font-family: var(--display); margin-bottom: 4px; }
+
+.badge { display: inline-block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 8px; margin-left: 8px; white-space: nowrap; }
+.badge.b-mild { background: var(--bg); color: var(--ink); }
+.badge.b-medium { background: var(--line); color: var(--ink); }
+.badge.b-sharp { background: var(--cheddar); color: var(--on-cheddar); }
+.badge.b-extra { background: var(--ink); color: var(--surface); }
+.rind-btn .nm { min-width: 0; overflow-wrap: anywhere; }
+.rind-panel p { margin: 0 0 8px; }
+.rind-panel p:last-child { margin-bottom: 0; }
+.rind-panel b { font-family: var(--display); }
+.picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.picks li { border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px; background: var(--bg); }
+.picks .t { font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.picks .w { color: var(--muted); margin: 4px 0 0; }
+.qgroup { display: grid; gap: 8px; }
+.qgroup .ql { font-weight: 700; }
+
+.win { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.win li { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: var(--bg); min-width: 0; }
+.win .t { font-weight: 700; overflow-wrap: anywhere; }
+.win .w { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+.grp { font-family: var(--display); font-weight: 700; font-size: 1.05rem; margin: 6px 0 -2px; }
+.grp.now { color: var(--good); }
+.sel { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 44px; }
+.basis { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-left: 6px; white-space: nowrap; color: var(--muted); }
+.basis.src { border-color: var(--ink); color: var(--ink); }
+
+.numf { display: grid; gap: 4px; font-weight: 700; font-size: 0.875rem; min-width: 0; }
+.numf input { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0; }
+.verdict { border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px; display: grid; gap: 6px; }
+.verdict.must { background: var(--cheddar); color: var(--on-cheddar); }
+.verdict.maybe { background: var(--good-tint); }
+.verdict .vt { font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.15; }
+
+.six { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#split-tiles { grid-template-columns: 1fr 1fr; }
+.tile { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.tile .n { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile.hot { background: var(--cheddar); color: var(--on-cheddar); }
+.tile .l { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.stash { font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.2; }
+@media (max-width: 420px) { .tiles:not(#split-tiles) { grid-template-columns: 1fr 1fr; } .tiles:not(#split-tiles) .tile.hot { grid-column: 1 / -1; } .six { grid-template-columns: 1fr 1fr; } }
+
+.subs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sub { display: grid; grid-template-columns: 1fr 96px; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; align-items: center; }
+.sub.cut { border-color: var(--ink); background: var(--bad-tint); }
+.sub input[type=text], .sub input[type=number], .sub select { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; min-height: 44px; width: 100%; min-width: 0; }
+.sub .tog { padding: 8px 10px; }
+.sub.cut .tog { background: var(--bad); color: var(--on-solid); }
+.sub .del { grid-column: 1 / -1; justify-self: end; font: inherit; font-size: 0.8125rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bingo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sq { font: inherit; font-weight: 500; font-size: 0.875rem; line-height: 1.2; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; min-height: 84px; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.sq[aria-pressed="true"] { background: var(--cheddar); color: var(--on-cheddar); border-color: var(--ink); font-weight: 700; }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+
+.rind-btn .pct { margin-left: auto; font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.wbar { height: 12px; border-radius: 8px; background: var(--line); border: 1.5px solid var(--ink); overflow: hidden; margin: 2px 0 10px; }
+.wbar > i { display: block; height: 100%; background: var(--cheddar); }
+.ubar { position: relative; height: 18px; border-radius: 9px; background: var(--line); border: 1.5px solid var(--ink); overflow: hidden; }
+.ubar > i { display: block; height: 100%; width: 0; background: var(--cheddar); transition: width 0.3s; }
+.ubar .mark { position: absolute; top: 0; bottom: 0; left: 30%; width: 3px; background: var(--ink); }
+</style>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg id="progress-wheel" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"></svg>
+      <span class="wordmark">Extra Cheddar</span>
+    </div>
+    <p class="step" id="step-label">Card 1 of 5</p>
+  </header>
+
+  <h1>The free-money list for students and young adults.</h1>
+  <p class="lede">Discounts you have to ask for, and a tax credit you have to claim. Most of it is paperwork, not luck. Two minutes, one estimator.</p>
+
+  <div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="The free-money list" tabindex="0">
+
+    <section class="card" aria-label="Card 1 of 5: The setup">
+      <p class="kicker">The setup</p>
+      <h2>Alex paid full price for a year.</h2>
+      <p>Alex bought a train ticket at the regular fare, paid for classes, and never filed for anything extra. Nobody was hiding the savings. They just don't show up unless you ask or claim them.</p>
+      <div class="compare">
+        <div class="bad"><b>Discounts</b><span class="small" style="color:var(--ink)">Real, but you usually have to ask, show an ID or enter a code.</span></div>
+        <div class="ok"><b>Tax credits</b><span class="small" style="color:var(--ink)">Real money back, but only if you file and claim it.</span></div>
+      </div>
+      <p class="callout">The money is out there. The form is the price of admission.</p>
+      <div class="grow"><button class="btn" type="button" data-go="1">Start with discounts</button></div>
+    </section>
+
+    <section class="card" aria-label="Card 2 of 5: Discounts">
+      <p class="kicker">Discounts</p>
+      <h2>Ask before you pay.</h2>
+      <p>One real example, with its fine print. Open each to see how it works.</p>
+      <div class="rinds">
+        <div class="rind">
+          <button class="rind-btn" type="button" id="hb1" aria-expanded="false" aria-controls="hp1"><span class="nm">Example: Spotify Premium Student</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="hp1" hidden><p><b>The deal:</b> a discounted Premium plan for college and university students.</p><p><b>How:</b> You verify through a third-party form (SheerID) by logging into your school portal or uploading proof of enrollment. The confirmation email can take several days, then you apply the discount to your account.</p><p><b>The catch:</b> Your school has to be on the list. The discount lasts up to 4 years, and you have to re-verify every 12 months or it goes away.</p></div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="hb2" aria-expanded="false" aria-controls="hp2"><span class="nm">What to keep ready</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="hp2" hidden>Most student offers want proof: a valid student ID, a school email address or enrollment records, and many make you re-verify every year. Our suggestion: keep both handy, and check the offer's own page, since terms and ages change.</div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="hb3" aria-expanded="false" aria-controls="hp3"><span class="nm">Where else to ask</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="hp3" hidden>Our suggestion, not a sourced list: before you pay for transit, a museum, software, music or a gym, check the provider's page for a student or young-adult price, and ask at the counter. If the offer exists, you will usually find it in a few minutes.</div>
+        </div>
+      </div>
+      <p class="small grow" id="open-count" aria-live="polite">0 of 3 opened</p>
+      <div><button class="btn" type="button" data-go="2">Now the tax credit</button></div>
+    </section>
+
+    <section class="card" aria-label="Card 3 of 5: Education credit">
+      <p class="kicker">The bigger one</p>
+      <h2>Could you claim the American Opportunity credit?</h2>
+      <p class="small">A federal tax credit for the first four years of college. Your answers stay on this device and aren't sent anywhere.</p>
+      <div class="chips" role="group" aria-label="Checks">
+        <button class="chip" type="button" id="k1" aria-pressed="true">Enrolled at least half-time</button>
+        <button class="chip" type="button" id="k2" aria-pressed="true">Seeking a degree or credential</button>
+        <button class="chip" type="button" id="k3" aria-pressed="true">Within the first 4 years</button>
+        <button class="chip" type="button" id="k4" aria-pressed="true">Income under $90,000 (single)</button>
+      </div>
+      <div>
+        <div class="field-label"><label for="exp">Tuition and required fees you paid</label><output class="big-num" id="exp-out" for="exp">$3,000</output></div>
+        <input type="range" id="exp" min="0" max="8000" step="100" value="3000">
+        <p class="small">Count what you paid yourself. Tax-free scholarships and grants generally reduce this number.</p>
+      </div>
+      <div class="tiles">
+        <div class="tile hot"><div class="l">Credit, up to</div><div class="n" id="a-credit"></div></div>
+        <div class="tile"><div class="l">Part refundable (40%)</div><div class="n" id="a-ref"></div></div>
+      </div>
+      <div class="verdict maybe" id="verdict" aria-live="polite">
+        <p class="vt" id="v-title"></p>
+        <p id="v-text"></p>
+      </div>
+      <p class="small">The credit counts 100% of the first $2,000 of qualified expenses plus 25% of the next $2,000, so the most you can get is $2,500. Past the first four years, or if you are in a course without a degree goal, the Lifetime Learning Credit may fit instead (up to $2,000). Details change and there are exceptions.</p>
+    </section>
+
+    <section class="card" aria-label="Card 4 of 5: The rinds">
+      <p class="kicker">The rinds</p>
+      <h2>Three catches.</h2>
+      <p>Free money has fine print.</p>
+      <div class="rinds">
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb1" aria-expanded="false" aria-controls="rp1"><span class="nm">You only get it if you file</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp1" hidden>The credit is claimed on Form 8863, attached to your return. If you skip filing because you earned little, you can miss it. See Your First Tax Return for whether to file and how to do it for free.</div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb2" aria-expanded="false" aria-controls="rp2"><span class="nm">The 1098-T may not match what you paid</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp2" hidden>Schools generally send a Form 1098-T by Jan. 31. The amount in Box 1 can differ from what you actually paid, so check it against your own records. If you should have one and didn't get it, ask the school. You may still be able to claim the credit.</div>
+        </div>
+        <div class="rind">
+          <button class="rind-btn" type="button" id="rb3" aria-expanded="false" aria-controls="rp3"><span class="nm">Only one person can claim the same student</span><span class="plus" aria-hidden="true">+</span></button>
+          <div class="rind-panel" id="rp3" hidden>Our suggestion: if a parent might claim you as a dependent, sort out who claims the credit before anyone files. Two returns claiming the same expenses can cause trouble. If your situation is unusual, ask a tax pro or a free VITA site.</div>
+        </div>
+      </div>
+      <p class="small grow" id="rind-count" aria-live="polite">0 of 3 opened</p>
+    </section>
+
+    <section class="card" aria-label="Card 5 of 5: Your list">
+      <p class="kicker">Your list</p>
+      <h2>Collect it.</h2>
+      <p>Tick what's done. Your ticks stay on this device.</p>
+      <ul class="checks" id="checks">
+        <li><label class="check" for="c1"><input type="checkbox" id="c1"><span>Find your student ID and set up your school email for offers</span></label></li>
+        <li><label class="check" for="c2"><input type="checkbox" id="c2"><span>Before any big purchase, search for a student or young-adult price</span></label></li>
+        <li><label class="check" for="c3"><input type="checkbox" id="c3"><span>Put an expiry reminder on every discount you sign up for</span></label></li>
+        <li><label class="check" for="c4"><input type="checkbox" id="c4"><span>Keep your tuition receipts and watch for your 1098-T by Jan. 31</span></label></li>
+        <li><label class="check" for="c5"><input type="checkbox" id="c5"><span>File your return, and claim the education credit if you qualify</span></label></li>
+      </ul>
+      <p class="small grow" id="check-count" aria-live="polite">0 of 5 done</p>
+      <p class="done-msg" id="check-done" hidden>All five. Extra sharp.</p>
+    </section>
+  </div>
+
+  <nav class="nav" aria-label="Story navigation">
+    <button class="btn quiet" type="button" id="prev">&larr; Back</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" type="button" id="next">Next &rarr;</button>
+  </nav>
+
+  <p class="fine">Educational, not tax or financial advice. Credit figures are federal, from the IRS, checked Dec. 5, 2026. This estimator ignores income phase-outs, scholarships and other details, so treat the result as a ceiling. Discount terms change, so confirm on the provider's own page. Alex is made up.</p>
+  <details class="sources">
+    <summary>Sources</summary>
+    <ul>
+      <li><a href="https://www.irs.gov/credits-deductions/individuals/education-credits-aotc-and-llc" target="_blank" rel="noopener">IRS: Education credits, AOTC and LLC</a></li>
+      <li><a href="https://support.spotify.com/us/article/student-discount/" target="_blank" rel="noopener">Spotify: Getting Premium Student</a></li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+  /* ---------- deck + progress wheel ---------- */
+  var deck = $('#deck'), cards = $$('.card', deck), total = cards.length;
+  var wheel = $('#progress-wheel'), wedges = [];
+  var NS = 'http://www.w3.org/2000/svg';
+  for (var i = 0; i < total; i++) {
+    var a0 = (-90 + i * 72 + 3) * Math.PI / 180, a1 = (-90 + (i + 1) * 72 - 3) * Math.PI / 180, r = 21, c = 24;
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M' + c + ' ' + c + ' L' + (c + r * Math.cos(a0)).toFixed(2) + ' ' + (c + r * Math.sin(a0)).toFixed(2) +
+      ' A' + r + ' ' + r + ' 0 0 1 ' + (c + r * Math.cos(a1)).toFixed(2) + ' ' + (c + r * Math.sin(a1)).toFixed(2) + ' Z');
+    wheel.appendChild(p);
+    wedges.push(p);
+  }
+  var dotsEl = $('#dots'), dots = [];
+  var titles = ['The setup', 'Discounts', 'Education credit', 'The rinds', 'Your list'];
+  cards.forEach(function (_, idx) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.setAttribute('aria-label', 'Go to card ' + (idx + 1) + ': ' + titles[idx]);
+    b.appendChild(document.createElement('span'));
+    b.addEventListener('click', function () { goTo(idx); });
+    dotsEl.appendChild(b); dots.push(b);
+  });
+  var visited = { 0: true }, current = 0;
+  var prevBtn = $('#prev'), nextBtn = $('#next'), stepLabel = $('#step-label');
+  function setCurrent(i) {
+    current = i; visited[i] = true;
+    wedges.forEach(function (w, k) { w.classList.toggle('on', !!visited[k]); w.classList.toggle('now', k === i); });
+    dots.forEach(function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    stepLabel.textContent = 'Card ' + (i + 1) + ' of ' + total;
+    prevBtn.disabled = i === 0;
+    nextBtn.innerHTML = i === total - 1 ? 'Start over' : 'Next &rarr;';
+  }
+  function goTo(i) {
+    i = Math.max(0, Math.min(total - 1, i));
+    deck.scrollTo({ left: cards[i].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    setCurrent(i);
+  }
+  var ticking = false;
+  deck.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var step = total > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : deck.clientWidth;
+      var idx = Math.max(0, Math.min(total - 1, Math.round(deck.scrollLeft / step)));
+      if (idx !== current) setCurrent(idx);
+    });
+  }, { passive: true });
+  window.addEventListener('resize', function () { deck.scrollTo({ left: cards[current].offsetLeft, behavior: 'auto' }); });
+  prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  nextBtn.addEventListener('click', function () { goTo(current === total - 1 ? 0 : current + 1); });
+  deck.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+  });
+  $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { goTo(Number(b.getAttribute('data-go'))); }); });
+  setCurrent(0);
+
+  /* ---------- card 3: AOTC estimate ---------- */
+  var exp = $('#exp');
+  var ks = ['#k1', '#k2', '#k3', '#k4'].map(function (s) { return $(s); });
+  function paint(r) { r.style.setProperty('--pos', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function aotc() {
+    paint(exp);
+    var e = +exp.value;
+    $('#exp-out').textContent = usd0.format(e);
+    var q = Math.min(e, 4000);
+    var credit = Math.min(q, 2000) + 0.25 * Math.max(0, q - 2000);
+    var ok = ks.every(function (k) { return k.getAttribute('aria-pressed') === 'true'; });
+    var t = $('#v-title'), x = $('#v-text'), box = $('#verdict');
+    if (!ok) {
+      $('#a-credit').textContent = '$0'; $('#a-ref').textContent = '$0';
+      box.className = 'verdict must';
+      t.textContent = 'This one may not fit you.';
+      x.textContent = 'You turned off at least one of the basic requirements. If a requirement is the problem, look at the Lifetime Learning Credit, which has looser rules, or ask a tax pro.';
+      return;
+    }
+    $('#a-credit').textContent = usd0.format(credit);
+    $('#a-ref').textContent = usd0.format(credit * 0.4);
+    if (e === 0) {
+      box.className = 'verdict maybe';
+      t.textContent = 'Nothing paid, nothing to claim.';
+      x.textContent = 'Slide to what you paid out of pocket for tuition and required fees.';
+    } else {
+      box.className = 'verdict maybe';
+      t.textContent = 'You could be looking at up to ' + usd0.format(credit) + '.';
+      x.textContent = usd0.format(credit * 0.4) + ' of it is refundable, meaning you can get that part even if you owe no tax. The rest reduces tax you owe. This is a ceiling, since scholarships and your income can lower it.';
+    }
+  }
+  ks.forEach(function (k) { k.addEventListener('click', function () { k.setAttribute('aria-pressed', String(k.getAttribute('aria-pressed') !== 'true')); aotc(); }); });
+  exp.addEventListener('input', aotc);
+  aotc();
+
+  /* ---------- expanders ---------- */
+  function wire(prefix, count, label) {
+    var seen = {};
+    $$('[id^="' + prefix + '"].rind-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isOpen = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!isOpen));
+        btn.querySelector('.plus').textContent = isOpen ? '+' : '−';
+        document.getElementById(btn.getAttribute('aria-controls')).hidden = isOpen;
+        btn.parentNode.classList.toggle('open', !isOpen);
+        if (!isOpen) seen[btn.id] = true;
+        var n = Object.keys(seen).length;
+        $(count).textContent = n === label ? 'All ' + label + ' opened. Nice.' : n + ' of ' + label + ' opened';
+      });
+    });
+  }
+  wire('hb', '#open-count', 3);
+  wire('rb', '#rind-count', 3);
+
+  /* ---------- checklist ---------- */
+  var KEY = 'extracheddar-free-money-checklist';
+  function load() { try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable */ } }
+  var state = load();
+  var boxes = $$('#checks input');
+  function paintChecks() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      if (b.checked) n++;
+      b.closest('.check').classList.toggle('done', b.checked);
+    });
+    $('#check-count').textContent = n + ' of ' + boxes.length + ' done';
+    $('#check-done').hidden = n !== boxes.length;
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.id];
+    b.addEventListener('change', function () { state[b.id] = b.checked; save(state); paintChecks(); });
+  });
+  paintChecks();
+})();
+</script>

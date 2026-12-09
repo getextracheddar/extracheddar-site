@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style><meta name="description" content="Turn the pay you want into a price you can quote."><link rel="canonical" href="https://extracheddar.com/tools/what-to-charge/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>What To Charge | Extra Cheddar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one swipeable deck of five story cards under a slim header. A five-wedge cheese wheel in the header fills as you move through the cards. Chunky ink outlines and offset button shadows give it a tactile, playful feel. */
+:root {
+  --bg: #F4F5FB;
+  --surface: #FFFFFF;
+  --ink: #1C1B33;
+  --muted: #5A5974;
+  --line: #DEDFEE;
+  --cheddar: #FFB400;
+  --cheddar-deep: #D98400;
+  --on-cheddar: #2A1D00;
+  --rind: #D9480F;
+  --income: #5B4BDB;
+  --good: #12805C;
+  --bad: #C92A2A;
+  --on-solid: #FFFFFF;
+  --good-tint: #E3F5EE;
+  --bad-tint: #FBE7E7;
+  --focus: #5B4BDB;
+  --display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121127;
+    --surface: #1E1D3A;
+    --ink: #F2F1FF;
+    --muted: #ABAACB;
+    --line: #35345C;
+    --cheddar: #FFC233;
+    --cheddar-deep: #E5A100;
+    --on-cheddar: #2A1D00;
+    --rind: #FF8F55;
+    --income: #A99DFF;
+    --good: #47D9A5;
+    --bad: #FF8383;
+    --on-solid: #10101F;
+    --good-tint: #15372E;
+    --bad-tint: #43212A;
+    --focus: #A99DFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121127;
+  --surface: #1E1D3A;
+  --ink: #F2F1FF;
+  --muted: #ABAACB;
+  --line: #35345C;
+  --cheddar: #FFC233;
+  --cheddar-deep: #E5A100;
+  --on-cheddar: #2A1D00;
+  --rind: #FF8F55;
+  --income: #A99DFF;
+  --good: #47D9A5;
+  --bad: #FF8383;
+  --on-solid: #10101F;
+  --good-tint: #15372E;
+  --bad-tint: #43212A;
+  --focus: #A99DFF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell { max-width: 720px; margin: 0 auto; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.step { margin: 0; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#progress-wheel path { fill: var(--line); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.25s; }
+#progress-wheel path.on { fill: var(--cheddar); }
+#progress-wheel path.now { fill: var(--cheddar-deep); }
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 20px; color: var(--muted); max-width: 52ch; }
+
+/* deck */
+.deck {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+.card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 20px 18px;
+}
+.kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: -6px 0 0;
+  text-wrap: balance;
+}
+.card p { margin: 0; }
+.small { font-size: 0.875rem; color: var(--muted); }
+.grow { margin-top: auto; }
+
+/* buttons */
+.btn {
+  font: inherit;
+  font-weight: 700;
+  color: var(--on-cheddar);
+  background: var(--cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 11px 18px;
+  min-height: 44px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.quiet { background: var(--surface); color: var(--ink); }
+
+/* card 1 */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.pair svg { width: 100%; max-width: 120px; height: auto; }
+.pair figcaption strong { display: block; font-family: var(--display); font-size: 1.05rem; }
+.pair figcaption span { font-size: 0.9rem; color: var(--muted); }
+.callout {
+  background: var(--cheddar);
+  color: var(--on-cheddar);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* card 2 */
+.field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; }
+.big-num { font-family: var(--display); font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 36px; margin: 0;
+  background: transparent; cursor: pointer;
+  --pos: 20%;
+}
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--cheddar) var(--pos), var(--line) var(--pos)); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--cheddar); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); margin-top: -10px; }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--cheddar); border: 3px solid var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-weight: 500; color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 14px; min-height: 40px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+.seg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; padding: 8px 18px; min-height: 44px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.donut { position: relative; width: 150px; height: 150px; flex: 0 0 auto; }
+.donut svg { width: 100%; height: 100%; }
+.donut circle { fill: none; stroke-width: 7; transition: stroke-dasharray 0.35s, stroke-dashoffset 0.35s; }
+.donut-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-mid b { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.donut-mid span { font-size: 0.75rem; color: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1 1 200px; min-width: 0; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.legend .sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); flex: 0 0 auto; }
+.legend .lab { flex: 1; min-width: 0; }
+.legend .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stash { font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; }
+
+/* card 3 */
+.rinds { display: grid; gap: 10px; }
+.rind { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
+.rind-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font: inherit; font-weight: 700; text-align: left; color: var(--ink);
+  background: transparent; border: 0; border-radius: 12px;
+  padding: 14px; min-height: 52px; cursor: pointer;
+}
+.rind-btn .plus { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; line-height: 1; background: var(--cheddar); color: var(--on-cheddar); }
+.rind-btn[aria-expanded="true"] .plus { background: var(--ink); color: var(--surface); }
+.rind-panel { padding: 0 14px 14px; color: var(--ink); }
+.rind.open { border-color: var(--ink); }
+
+/* card 4 */
+.quiz-text { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; min-height: 4.8em; }
+.flags { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.flag.red { background: var(--bad); color: var(--on-solid); }
+.flag.green { background: var(--good); color: var(--on-solid); }
+.flag.dim { opacity: 0.35; }
+.flag:disabled { cursor: default; }
+.feedback, .quiz-result { border-radius: 14px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
+.feedback.ok { background: var(--good-tint); }
+.feedback.no { background: var(--bad-tint); }
+.fb-title { font-weight: 700; }
+.level { font-family: var(--display); font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
+.quiz-result { background: var(--cheddar); color: var(--on-cheddar); border: 2px solid var(--ink); }
+.quiz-result .btn { background: var(--surface); color: var(--ink); }
+
+/* card 5 */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; min-height: 52px; }
+.check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--cheddar-deep); }
+.check.done { border-color: var(--ink); color: var(--muted); }
+.check.done span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.done-msg { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+
+/* nav + footer */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.nav .btn { padding: 9px 14px; }
+.dots { display: flex; align-items: center; }
+.dot { width: 28px; height: 36px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.dot span { display: block; width: 12px; height: 12px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; transition: width 0.2s, background 0.2s; }
+.dot[aria-current="true"] span { width: 24px; background: var(--cheddar); }
+.fine { margin: 22px 0 0; font-size: 0.8125rem; color: var(--muted); max-width: 62ch; }
+details.sources { margin-top: 10px; font-size: 0.8125rem; color: var(--muted); }
+details.sources summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 32px; }
+details.sources ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+details.sources a { color: var(--ink); text-underline-offset: 2px; }
+
+@media (max-width: 420px) {
+  .card { padding: 18px 14px; }
+  .btn { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+.bar { height: 14px; border-radius: 8px; background: var(--line); border: 1.5px solid var(--ink); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--cheddar); transition: width 0.35s; }
+.goal-num { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare > div { border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px; min-width: 0; }
+.compare .bad { background: var(--bad-tint); }
+.compare .ok { background: var(--good-tint); }
+.compare b { display: block; font-family: var(--display); margin-bottom: 4px; }
+
+.panel { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 14px; padding: 18px 16px; margin-bottom: 14px; display: grid; gap: 14px; }
+.panel h2 { margin: 0; font-size: 1.25rem; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form .full { grid-column: 1 / -1; }
+.form label.lab { display: grid; gap: 4px; font-weight: 700; font-size: 0.875rem; min-width: 0; }
+.form input[type=date], .form input[type=number], .form input[type=text], .form select, .ctl {
+  font: inherit; font-weight: 400; color: var(--ink); background: var(--bg);
+  border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0;
+}
+.inline-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
+.inline-check input { width: 22px; height: 22px; accent-color: var(--cheddar-deep); }
+.err { color: var(--bad); font-weight: 700; margin: 0; min-height: 1.5em; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.tile .n { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile.hot { background: var(--cheddar); color: var(--on-cheddar); }
+.tile .l { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.rowline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rowline select { width: auto; }
+.trips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.trip { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.trip .what { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.trip .when { font-size: 0.8125rem; color: var(--muted); }
+.trip .amt { text-align: right; font-variant-numeric: tabular-nums; }
+.trip .amt small { display: block; color: var(--muted); }
+.trip .del { grid-column: 1 / -1; justify-self: end; font: inherit; font-size: 0.8125rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 4px; }
+.trip .del.armed { color: var(--bad); font-weight: 700; }
+.empty { color: var(--muted); }
+.csvbox { font-family: ui-monospace, monospace; font-size: 0.8125rem; min-height: 120px; }
+.notice { background: var(--bad-tint); border-radius: 10px; padding: 10px 12px; margin: 0; }
+@media (max-width: 420px) { .tiles { grid-template-columns: 1fr 1fr; } .tile.hot { grid-column: 1 / -1; } }
+</style>
+
+</head><body><div class="xc-bar"><a href="/">Extra Cheddar</a><a href="/earn/">Earn</a><a href="/tools/">All tools</a></div><style>.xc-bar{background:#fff;color:#1C1B33;border-bottom:1.5px solid #1C1B33;font:700 14px system-ui,sans-serif;padding:8px 16px;display:flex;gap:16px;flex-wrap:wrap}.xc-bar a{color:#1C1B33;text-decoration:none}.xc-bar a:hover{text-decoration:underline}</style><div class="shell">
+  <header class="top">
+    <div class="brand"><span class="wordmark">Extra Cheddar</span></div>
+    <p class="step">Tools</p>
+  </header>
+  <h1>What should you charge?</h1>
+  <p class="lede">Work out an hourly rate that covers your unpaid time, your costs and your tax slice. Then test any offer against it.</p>
+
+  <section class="panel" aria-labelledby="in-h">
+    <h2 id="in-h">Your numbers</h2>
+    <div>
+      <div class="field-label"><label for="take">Take-home you want per hour worked</label><output class="big-num" id="take-out" for="take">$20</output></div>
+      <input type="range" id="take" min="8" max="100" step="1" value="20">
+    </div>
+    <div>
+      <div class="field-label"><label for="hrs">Hours a week you work on this</label><output class="big-num" id="hrs-out" for="hrs">10</output></div>
+      <input type="range" id="hrs" min="2" max="40" step="1" value="10">
+    </div>
+    <div>
+      <div class="field-label"><label for="share">Share of those hours you can bill</label><output class="big-num" id="share-out" for="share">70%</output></div>
+      <input type="range" id="share" min="30" max="100" step="5" value="70">
+      <p class="small">The rest goes to finding clients, messages, invoices and driving. Most beginners bill 50 to 70 percent.</p>
+    </div>
+    <div>
+      <div class="field-label"><label for="costs">Business costs per month</label><output class="big-num" id="costs-out" for="costs">$100</output></div>
+      <input type="range" id="costs" min="0" max="1000" step="10" value="100">
+      <p class="small">Software, gas, supplies, fees.</p>
+    </div>
+    <div>
+      <div class="seg-row">
+        <span id="tax-label" style="font-weight:700">Set aside for tax</span>
+        <div class="seg" role="group" aria-labelledby="tax-label">
+          <button type="button" data-tax="0.25" aria-pressed="true">25%</button>
+          <button type="button" data-tax="0.35" aria-pressed="false">35%</button>
+        </div>
+      </div>
+      <p class="small" style="margin-top:6px">Rough federal figures for a single filer: 25% fits the 12% bracket, 35% fits the 22% bracket, both with self-employment tax. Your state may add more.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="out-h">
+    <h2 id="out-h">Your rate</h2>
+    <p class="goal-num" id="rate" aria-live="polite">$42 an hour</p>
+    <p class="small" id="rate-detail"></p>
+    <div class="tiles">
+      <div class="tile"><div class="l">1-hour job</div><div class="n" id="j1"></div></div>
+      <div class="tile"><div class="l">3-hour job</div><div class="n" id="j3"></div></div>
+      <div class="tile"><div class="l">Half day</div><div class="n" id="j4"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="chk-h">
+    <h2 id="chk-h">Check an offer</h2>
+    <label class="lab" style="display:grid;gap:4px;font-weight:700;font-size:0.875rem">A client offers (dollars per billed hour)
+      <input type="number" id="offer" class="ctl" inputmode="decimal" min="0" step="1" placeholder="25">
+    </label>
+    <p class="stash" id="offer-out" aria-live="polite">Type an offer to see what you'd really take home.</p>
+    <p class="small" id="offer-note"></p>
+  </section>
+
+  <p class="fine">Educational, not tax or financial advice. These are estimates. The tax percentages are rough federal figures and change with how much you earn. Unbilled time and costs are why a rate that sounds high can still be fair.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  var usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  var tax = 0.25, W = 52 / 12;
+  var take = $('#take'), hrs = $('#hrs'), share = $('#share'), costs = $('#costs'), offer = $('#offer');
+  function paint(r) { r.style.setProperty('--pos', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function calc() {
+    var t = +take.value, h = +hrs.value, sh = +share.value / 100, c = +costs.value;
+    var worked = h * W, billable = worked * sh;
+    var profit = t * worked / (1 - tax);
+    var revenue = profit + c;
+    var rate = revenue / billable;
+    return { t: t, worked: worked, billable: billable, profit: profit, revenue: revenue, rate: rate, c: c };
+  }
+  function update() {
+    var r = calc();
+    [take, hrs, share, costs].forEach(paint);
+    $('#take-out').textContent = usd0.format(+take.value);
+    $('#hrs-out').textContent = hrs.value;
+    $('#share-out').textContent = share.value + '%';
+    $('#costs-out').textContent = usd0.format(+costs.value);
+    var whole = Math.ceil(r.rate);
+    $('#rate').textContent = usd0.format(whole) + ' an hour';
+    $('#rate-detail').textContent = 'Exact: ' + usd2.format(r.rate) + '. You need about ' + usd0.format(r.revenue) + ' a month in billed work, across ' + (Math.round(r.billable * 10) / 10) + ' billable hours, to take home ' + usd0.format(r.t * r.worked) + ' after tax and costs.';
+    $('#j1').textContent = usd0.format(whole);
+    $('#j3').textContent = usd0.format(whole * 3);
+    $('#j4').textContent = usd0.format(whole * 4);
+    var o = parseFloat(offer.value);
+    if (isNaN(o) || o < 0) {
+      $('#offer-out').textContent = 'Type an offer to see what you would really take home.';
+      $('#offer-note').textContent = '';
+    } else {
+      var real = ((o * r.billable - r.c) * (1 - tax)) / r.worked;
+      $('#offer-out').textContent = 'At ' + usd2.format(o) + ' per billed hour, you take home about ' + usd2.format(real) + ' per hour worked.';
+      $('#offer-note').textContent = real >= r.t
+        ? 'That meets your target of ' + usd0.format(r.t) + '.'
+        : 'That is ' + usd2.format(r.t - real) + ' an hour short of your target of ' + usd0.format(r.t) + '. Ask for ' + usd0.format(whole) + ' or more, or cut your unbilled time.';
+    }
+  }
+  [take, hrs, share, costs, offer].forEach(function (el) { el.addEventListener('input', update); });
+  document.querySelectorAll('[data-tax]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tax = +b.getAttribute('data-tax');
+      document.querySelectorAll('[data-tax]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      update();
+    });
+  });
+  update();
+})();
+</script>
+<footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif"><div class="wrap wide"><p>Extra Cheddar is educational, not tax, legal or financial advice. For ages 18+.</p><p><a href="/about/">About</a> · <a href="/disclosures/">Disclosures</a> · <a href="mailto:hello@extracheddar.com">hello@extracheddar.com</a> · @getextracheddar</p></div></footer></body></html>
