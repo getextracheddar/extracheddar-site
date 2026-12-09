@@ -77,6 +77,13 @@ DISCLOSURES = """<h1>Disclosures</h1>
 <h2>Contact</h2>
 <p>Corrections, questions or press: <a href="mailto:%(e)s">%(e)s</a>.</p>""" % {"e": EMAIL, "aff": AFF if AFFILIATES_LIVE else ""}
 
+
+DECK_FIX = """<style>.deck{align-items:flex-start}</style>
+<script>(function(){var d=document.querySelector('.deck');if(!d)return;var cs=d.querySelectorAll('.card');if(!cs.length)return;
+function fit(){var g=parseFloat(getComputedStyle(d).columnGap)||12;var i=Math.round(d.scrollLeft/(d.clientWidth+g));i=Math.min(Math.max(i,0),cs.length-1);d.style.height=(cs[i].offsetHeight+6)+'px';}
+d.addEventListener('scroll',fit,{passive:true});window.addEventListener('resize',fit);window.addEventListener('load',fit);
+if(window.ResizeObserver){var ro=new ResizeObserver(fit);cs.forEach(function(c){ro.observe(c)});}fit();})();</script>"""
+
 # ---------------- HELPERS ----------------
 warnings = []
 def esc(s): return html.escape(s, quote=True)
@@ -182,7 +189,7 @@ def build():
                '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>' + meta)
         bar = ('<div class="xc-bar"><a href="/">Extra Cheddar</a><a href="/%s/">%s</a><a href="/tools/">All tools</a></div>'
                '<style>.xc-bar{background:#fff;color:#1C1B33;border-bottom:1.5px solid #1C1B33;font:700 14px system-ui,sans-serif;padding:8px 16px;display:flex;gap:16px;flex-wrap:wrap}.xc-bar a{color:#1C1B33;text-decoration:none}.xc-bar a:hover{text-decoration:underline}</style>') % (pk, pname)
-        write("/tools/%s/" % slug, pre + head + "</head><body>" + bar + '<div class="shell">' + rest.replace("</body>","").replace("</html>","") + FOOT.replace("<footer>", '<footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif">', 1) + "</body></html>")
+        write("/tools/%s/" % slug, pre + head + "</head><body>" + bar + '<div class="shell">' + rest.replace("</body>","").replace("</html>","") + DECK_FIX + FOOT.replace("<footer>", '<footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif">', 1) + "</body></html>")
         if "</head>" in rest or "<body" in rest: warnings.append("Tool %s has stray html/body tags" % slug)
 
     # articles

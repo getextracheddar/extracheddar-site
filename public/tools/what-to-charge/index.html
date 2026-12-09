@@ -432,4 +432,8 @@ details.sources a { color: var(--ink); text-underline-offset: 2px; }
   update();
 })();
 </script>
-<footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif"><div class="wrap wide"><p>Extra Cheddar is educational, not tax, legal or financial advice. For ages 18+.</p><p><a href="/about/">About</a> · <a href="/disclosures/">Disclosures</a> · <a href="mailto:hello@extracheddar.com">hello@extracheddar.com</a> · @getextracheddar</p></div></footer></body></html>
+<style>.deck{align-items:flex-start}</style>
+<script>(function(){var d=document.querySelector('.deck');if(!d)return;var cs=d.querySelectorAll('.card');if(!cs.length)return;
+function fit(){var g=parseFloat(getComputedStyle(d).columnGap)||12;var i=Math.round(d.scrollLeft/(d.clientWidth+g));i=Math.min(Math.max(i,0),cs.length-1);d.style.height=(cs[i].offsetHeight+6)+'px';}
+d.addEventListener('scroll',fit,{passive:true});window.addEventListener('resize',fit);window.addEventListener('load',fit);
+if(window.ResizeObserver){var ro=new ResizeObserver(fit);cs.forEach(function(c){ro.observe(c)});}fit();})();</script><footer style="background:#fff;color:#5A5974;border-top:1.5px solid #1C1B33;margin-top:0;padding:16px;font:14px system-ui,sans-serif"><div class="wrap wide"><p>Extra Cheddar is educational, not tax, legal or financial advice. For ages 18+.</p><p><a href="/about/">About</a> · <a href="/disclosures/">Disclosures</a> · <a href="mailto:hello@extracheddar.com">hello@extracheddar.com</a> · @getextracheddar</p></div></footer></body></html>
