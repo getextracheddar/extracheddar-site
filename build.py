@@ -131,7 +131,7 @@ def md(text):
     return "\n".join(out)
 
 def nav(path_prefix="/"):
-    return ('<header class="top"><div class="wrap wide"><a class="logo" href="/"><i></i>Extra Cheddar</a><nav>'
+    return ('<header class="top"><div class="wrap wide"><a class="logo" href="/"><svg class="wheel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FFB400" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="21" fill="none" stroke="#E39A00" stroke-width="2.5"/><circle cx="23" cy="25" r="5" fill="currentColor"/><circle cx="41" cy="37" r="6" fill="currentColor"/><circle cx="27" cy="44" r="3" fill="currentColor"/><circle cx="43" cy="22" r="2.5" fill="currentColor"/></svg>Extra Cheddar</a><nav>'
             '<a href="/earn/">Earn</a><a href="/keep/">Keep</a><a href="/grow/">Grow</a><a href="/save/">Save</a>'
             '<a href="/tools/">Tools</a><a href="/articles/">Articles</a></nav></div></header>')
 
@@ -172,7 +172,7 @@ def build():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copy(ROOT/"site.css", OUT/"site.css")
-    write("/favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFB400" stroke="#1C1B33" stroke-width="4"/><circle cx="22" cy="24" r="5" fill="#1C1B33"/><circle cx="40" cy="38" r="6" fill="#1C1B33"/><circle cx="26" cy="44" r="3" fill="#1C1B33"/></svg>', False)
+    write("/favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFB400" stroke="#1C1B33" stroke-width="4"/><circle cx="32" cy="32" r="21" fill="none" stroke="#E39A00" stroke-width="2.5"/><circle cx="23" cy="25" r="5" fill="#1C1B33"/><circle cx="41" cy="37" r="6" fill="#1C1B33"/><circle cx="27" cy="44" r="3" fill="#1C1B33"/><circle cx="43" cy="22" r="2.5" fill="#1C1B33"/></svg>', False)
 
     pillar_of = {s: k for k, v in PILLARS.items() for s in v[2]}
     # tools

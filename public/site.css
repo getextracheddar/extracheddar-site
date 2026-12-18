@@ -11,7 +11,7 @@ header.top{border-bottom:1.5px solid var(--ink);background:var(--surface)}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
 .logo{font:800 22px var(--display);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo:hover{background:none}
-.logo i{width:20px;height:20px;border-radius:50%;background:var(--cheddar);border:1.5px solid var(--ink);display:inline-block}
+.logo .wheel{width:32px;height:32px;flex:none;transition:transform .4s}.logo:hover .wheel{transform:rotate(60deg)}@media (prefers-reduced-motion:reduce){.logo:hover .wheel{transform:none}}
 nav a{font-weight:700;font-size:15px;margin-left:14px;text-decoration:none}
 nav a:hover{text-decoration:underline}
 h1,h2,h3{font-family:var(--display);line-height:1.15;margin:1.6em 0 .5em}
