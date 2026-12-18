@@ -141,15 +141,15 @@ FOOT = ('<footer><div class="wrap wide"><p>Extra Cheddar is educational, not tax
 HEAD_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">')
 
-def page(path, title, desc, body, wide=False, jsonld="", noindex=False):
+def page(path, title, desc, body, wide=False, jsonld="", noindex=False, bare=False):
     full_title = title if title == "Extra Cheddar" else title + " | Extra Cheddar"
     canon = DOMAIN + path
     h = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">'
          '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
          '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:type" content="website">'
-         '%s<link rel="stylesheet" href="/site.css">%s</head><body>%s<main class="wrap%s">%s</main>%s</body></html>') % (
-         esc(full_title), esc(desc), canon, esc(full_title), esc(desc), canon, HEAD_FONTS, "<meta name=robots content=noindex>" if noindex else "", nav(), " wide" if wide else "", body, FOOT)
+         '%s<link rel="stylesheet" href="/site.css">%s</head><body>%s<main%s>%s</main>%s</body></html>') % (
+         esc(full_title), esc(desc), canon, esc(full_title), esc(desc), canon, HEAD_FONTS, "<meta name=robots content=noindex>" if noindex else "", nav(), "" if bare else ' class="wrap%s"' % (" wide" if wide else ""), body, FOOT)
     write(path, h)
 
 SITEMAP = []
@@ -219,15 +219,31 @@ def build():
     page("/tools/", "Tools", "Seventeen free tools for side hustles, saving and first-earner money. They run in your browser.", '<div class="hero"><h1>Tools</h1><p class="lede">Seventeen free tools. They run in your browser and keep what you type on your device.</p></div>' + sections, wide=True)
 
     # home
-    feat = ["first-return","side-hustle-tax-slice","mileage-log","free-money-list"]
-    pil = '<div class="grid">' + "".join('<a class="tile" href="/%s/"><b>%s</b><span>%s</span></a>' % (k, v[0], esc(v[1])) for k, v in PILLARS.items()) + "</div>"
-    home = ('<div class="hero"><h1>Money stuff, minus the snooze.</h1><p class="lede">Earn more. Keep more. Have fun. Short, honest tools and articles for side hustles, saving and your first real paycheck.</p>'
-            '<p><a class="btn" href="/tools/">Try a tool</a></p></div>'
-            '<h2>Tax season? Start here</h2>' + tiles(feat) + '<h2>Four ways in</h2>' + pil +
-            '<div class="band"><p><b>Our one rule:</b> say the catch out loud. Every page tells you where the catch is. We call it The Rind.</p></div>'
-            '<h2>Follow along</h2><p>Short videos and posts at <b>%s</b>.</p>'
-            '<!-- NEWSLETTER: paste the newsletter signup embed here once the tool is chosen -->') % HANDLE
-    page("/", "Extra Cheddar", "Money stuff, minus the snooze. Free tools and short articles on side hustles, saving and first-earner money for adults 18+.", home, wide=True)
+    STICKER = ('<svg class="wedge" viewBox="0 0 220 180" role="img" aria-label="A wedge of cheddar"><path d="M12 150 L208 120 L208 150 Q208 164 194 166 L26 172 Q12 172 12 158Z" fill="#E59A00" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
+               '<path d="M12 150 L208 120 L150 22 Q142 10 130 16Z" fill="#FFC21F" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
+               '<circle cx="128" cy="78" r="11" fill="#1C1B33"/><circle cx="92" cy="112" r="15" fill="#1C1B33"/><circle cx="162" cy="108" r="8" fill="#1C1B33"/><circle cx="60" cy="136" r="7" fill="#E59A00" stroke="#1C1B33" stroke-width="4"/></svg>')
+    asks = [("Do I have to file taxes?","first-return","Taxes"),("What does delivery really pay?","gig-take-home","Earning"),
+            ("How much of this goes to tax?","side-hustle-tax-slice","Taxes"),("Am I missing free money?","free-money-list","Saving"),
+            ("How much should I charge?","what-to-charge","Earning"),("Where should my cash live?","where-to-keep-cash","Saving")]
+    askhtml = '<div class="asks">' + "".join('<a class="ask c%d" href="/tools/%s/"><span class="tag">%s</span><b>%s</b><i>1-minute tool &rarr;</i></a>' % (n % 4, sl, tg, q) for n, (q, sl, tg) in enumerate(asks)) + '</div>'
+    pcls = {"earn":"p-earn","keep":"p-keep","grow":"p-grow","save":"p-save"}
+    pil = '<div class="pills">' + "".join('<a class="pill %s" href="/%s/"><b>%s</b><span>%s</span><i>&rarr;</i></a>' % (pcls[k], k, v[0], esc(v[1])) for k, v in PILLARS.items()) + '</div>'
+    latest = sorted(arts, key=lambda a: a[0].get("date",""), reverse=True)[:3]
+    arthtml = '<div class="grid">' + "".join('<a class="tile" href="/articles/%s/"><span class="tag">%s</span><b>%s</b><span>%s</span></a>' % (m["slug"], esc(m.get("pillar","")), esc(m["title"]), esc(m["description"])) for m, _ in latest) + '</div>'
+    home = ('<section class="h-hero"><div class="wrap wide h-hero-in"><div><p class="chip">For your first real paycheck and your side hustle</p>'
+            '<h1>Money stuff, <span class="hl">minus the snooze.</span></h1>'
+            '<p class="h-sub">Free tools and short, honest articles on side hustles, saving and your first taxes. We say the catch out loud, and we make it fun.</p>'
+            '<p class="h-btns"><a class="btn big" href="#start">What do you want to know?</a><a class="btn big ghost" href="/tools/">Browse all 17 tools</a></p></div>' + STICKER + '</div></section>'
+            '<section class="wrap wide sec" id="start"><h2 class="big">Start with your question</h2><p class="lede">Pick the one that sounds like you. Each takes about a minute and keeps what you type on your device.</p>' + askhtml + '</section>'
+            '<section class="alex"><div class="wrap wide alex-in"><p class="chip dark">Meet Alex (made up)</p><h2>Alex cleared $5,000 delivering on weekends.</h2>'
+            '<p class="alex-p">The tax bill lands somewhere between <b>$1,260 and $1,730</b>. Nobody withholds anything on 1099 money, so Alex has to set it aside. Here is where the cheddar goes.</p>'
+            '<p><a class="btn big" href="/articles/taxes-for-side-hustlers/">Read Alex\'s story</a></p></div></section>'
+            '<section class="wrap wide sec"><h2 class="big">Four ways in</h2>' + pil + '</section>'
+            '<section class="wrap wide sec"><h2 class="big">Fresh from the kitchen</h2>' + arthtml + '<p><a class="more" href="/articles/">All articles &rarr;</a></p></section>'
+            '<section class="rindband"><div class="wrap wide"><h2>The Rind</h2><p>The fine print. The catch. The part everybody hides at the bottom. <b>We put it up top.</b> Every tool and article says where the catch is, and says when something is only our suggestion.</p></div></section>'
+            '<section class="wrap wide sec"><h2 class="big">Follow along</h2><p>Short videos and posts at <b>%s</b>.</p>'
+            '<!-- NEWSLETTER: paste the newsletter signup embed here once the tool is chosen --></section>') % HANDLE
+    page("/", "Extra Cheddar", "Money stuff, minus the snooze. Free tools and short articles on side hustles, saving and first-earner money for adults 18+.", home, bare=True)
     page("/about/", "About", "What Extra Cheddar is and who it's for.", ABOUT)
     page("/disclosures/", "Disclosures", "Educational-only notice, where our numbers come from and how we handle your data.", DISCLOSURES)
     for blk, nm in ((ABOUT,"About"),(DISCLOSURES,"Disclosures")):
