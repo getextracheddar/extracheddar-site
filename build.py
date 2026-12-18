@@ -3,6 +3,7 @@
 Run:  python3 build.py      Output goes to public/ (deploy that folder).
 Edit content in the CONTENT section below or in src/articles/*.md, then rebuild."""
 import re, shutil, html, datetime, json
+from answers import A as ANSWERS
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -70,6 +71,7 @@ DISCLOSURES = """<h1>Disclosures</h1>
 <p>We link to the source for every number, such as the IRS, the Department of Labor, the CFPB and the FTC. Each tool shows the date its numbers were last checked. Examples with made-up characters, like Alex, are labeled as made up. Where something is our own suggestion and not a sourced rule, we label it "Our suggestion."</p>
 <h2>Your data</h2>
 <p>The tools run in your browser and keep what you enter on your own device. We don't ask you for an account, and we don't collect your numbers.</p>
+<p>The question box on the home page also runs in your browser. What you type stays on your device. If you choose "Send us your question," your email app opens with the question filled in, and we only receive it if you press send.</p>
 <!-- TODO: if you add a newsletter, analytics or cookies, describe them here in plain words. -->
 <h2>Who it's for</h2>
 <p>Extra Cheddar is for adults, 18 and older.</p>
@@ -132,7 +134,7 @@ def md(text):
 def nav(path_prefix="/"):
     return ('<header class="top"><div class="wrap wide"><a class="logo" href="/"><svg class="wheel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FFB400" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="21" fill="none" stroke="#E39A00" stroke-width="2.5"/><circle cx="23" cy="25" r="5" fill="currentColor"/><circle cx="41" cy="37" r="6" fill="currentColor"/><circle cx="27" cy="44" r="3" fill="currentColor"/><circle cx="43" cy="22" r="2.5" fill="currentColor"/></svg>Extra Cheddar</a><nav>'
             '<a href="/earn/">Earn</a><a href="/keep/">Keep</a><a href="/grow/">Grow</a><a href="/save/">Save</a>'
-            '<a href="/tools/">Tools</a><a href="/articles/">Articles</a></nav></div></header>')
+            '<a href="/answers/">Answers</a><a href="/tools/">Tools</a><a href="/articles/">Articles</a></nav></div></header>')
 
 FOOT = ('<footer><div class="wrap wide"><p>Extra Cheddar is educational, not tax, legal or financial advice. For ages 18+.</p>'
         '<p><a href="/about/">About</a> · <a href="/disclosures/">Disclosures</a> · <a href="mailto:%s">%s</a> · %s</p></div></footer>' % (EMAIL, EMAIL, HANDLE))
@@ -217,6 +219,25 @@ def build():
     sections = "".join('<h2>%s</h2>%s' % (v[0], tiles(v[2])) for v in PILLARS.values())
     page("/tools/", "Tools", "Seventeen free tools for side hustles, saving and first-earner money. They run in your browser.", '<div class="hero"><h1>Tools</h1><p class="lede">Seventeen free tools. They run in your browser and keep what you type on your device.</p></div>' + sections, wide=True)
 
+    # quick answers
+    ids = [a["id"] for a in ANSWERS]
+    assert len(ids) == len(set(ids)), "duplicate answer id"
+    def ask_us(q=""):
+        return "mailto:%s?subject=%s" % (EMAIL, "A%20question%20for%20Extra%20Cheddar") + ("&body=" + q if q else "")
+    for a in ANSWERS:
+        rel = [b for b in ANSWERS if b["pillar"] == a["pillar"] and b["id"] != a["id"]][:4]
+        relhtml = ('<h2>More %s answers</h2><ul class="fl">' % PILLARS[a["pillar"]][0] + "".join('<li><a href="/answers/%s/">%s</a></li>' % (b["id"], esc(b["q"])) for b in rel) + '</ul>') if rel else ""
+        body = ('<article class="answer"><p class="tag">%s</p><h1>%s</h1><p class="meta">Quick answer · Educational, not advice</p>'
+                '<p class="ans">%s</p><div class="rind"><b>The Rind (the catch):</b> %s</div>'
+                '<p><a class="btn big" href="%s">%s &rarr;</a></p>%s'
+                '<div class="note">Not what you meant? <a href="%s">Send us your question</a> and we will add it, or <a href="/answers/">browse all quick answers</a>.</div></article>') % (
+                PILLARS[a["pillar"]][0], esc(a["q"]), esc(a["a"]), esc(a["catch"]), a["link"][0], esc(a["link"][1]), relhtml, ask_us())
+        page("/answers/%s/" % a["id"], a["q"], a["a"][:155].rstrip(), body)
+    groups = "".join('<h2>%s</h2><ul class="fl alist">%s</ul>' % (v[0], "".join('<li><a href="/answers/%s/">%s</a></li>' % (a["id"], esc(a["q"])) for a in ANSWERS if a["pillar"] == k)) for k, v in PILLARS.items())
+    page("/answers/", "Quick Answers", "Short, honest answers to common money questions for first earners and side hustlers, with the catch said out loud.",
+         '<div class="hero"><h1>Quick answers</h1><p class="lede">%d short answers to the questions people actually ask. Each one says the catch out loud. Educational, not advice.</p></div>%s'
+         '<div class="note">Do not see yours? <a href="/#start">Type it on the home page</a> or <a href="%s">send it to us</a> and we will write the answer.</div>' % (len(ANSWERS), groups, ask_us()), wide=True)
+
     # home
     STICKER = ('<svg class="wedge" viewBox="0 0 220 180" role="img" aria-label="A wedge of cheddar"><path d="M12 150 L208 120 L208 150 Q208 164 194 166 L26 172 Q12 172 12 158Z" fill="#E59A00" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
                '<path d="M12 150 L208 120 L150 22 Q142 10 130 16Z" fill="#FFC21F" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
@@ -252,27 +273,43 @@ def build():
                + "".join('<button type="button" class="qf" data-f="%s" aria-pressed="false">%s</button>' % (k, PILLARS[k][0]) for k in PILLARS) + '</div>'
                + '<div class="asks" id="asks">' + "".join(ask_card(n, q, u, tg, pl, kd) for n, (q, u, tg, pl, kd, kw) in enumerate(ASKS)) + '</div>'
                + '<p class="more-row"><button type="button" class="btn" id="showall" hidden>Show all %d questions</button></p>' % len(ASKS))
-    finder = ('<div class="finder"><h3>Don\'t see yours? Type it.</h3><form id="finder" role="search"><label class="vh" for="fq">Your question</label>'
+    finder = ('<div class="finder"><h3>Don\'t see yours? Type it.</h3><p class="fhint">Ask in your own words. We have %d quick answers, 17 tools and a growing pile of articles.</p><form id="finder" role="search"><label class="vh" for="fq">Your question</label>'
               '<div class="frow"><input id="fq" type="search" placeholder="e.g. should I pay off my card or save?" autocomplete="off" maxlength="120">'
-              '<button class="btn big" type="submit">Find it</button></div></form><div id="fres" aria-live="polite"></div></div>')
-    FINDER_JS = ('<script>(function(){var D=%s,SHOWN=%d;function $(s){return document.querySelector(s)}'
-      'var asks=$("#asks"),cards=[].slice.call(asks.children),btn=$("#showall"),mode="all",expanded=false;'
-      'function paint(){var vis=0;cards.forEach(function(c,i){var ok=mode==="all"?(expanded||i<SHOWN):c.getAttribute("data-p")===mode;c.hidden=!ok;if(ok)vis++});'
-      'btn.hidden=!(mode==="all"&&!expanded)}'
-      'btn.addEventListener("click",function(){expanded=true;paint()});'
-      '[].forEach.call(document.querySelectorAll(".qf"),function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-f");'
-      '[].forEach.call(document.querySelectorAll(".qf"),function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});paint()})});paint();'
-      'var STOP="the a an and or of to for in on is are do does did how what why when where which who should can could would my me i it this that with about from have has be get your you our we".split(" ");'
-      'function toks(t){return t.toLowerCase().replace(/[^a-z0-9 -]/g," ").split(/\\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0})}'
-      'function hit(a,b){return a===b||(a.length>3&&b.length>3&&(a.slice(0,4)===b.slice(0,4)))}'
-      '$("#finder").addEventListener("submit",function(e){e.preventDefault();var q=$("#fq").value.trim(),out=$("#fres");out.textContent="";if(!q)return;'
-      'var qt=toks(q),sc=D.map(function(d){var it=toks(d[0]+" "+d[3]),s=0;qt.forEach(function(w){if(it.some(function(x){return hit(w,x)}))s++});return {d:d,s:s}})'
-      '.filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,3);'
-      'var h=document.createElement("p");h.className="fh";var ul=document.createElement("ul");ul.className="fl";'
-      'if(sc.length){h.textContent="Try one of these:";sc.forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.href=x.d[1];a.textContent=x.d[0];li.appendChild(a);ul.appendChild(li)})}'
-      'else{h.textContent="We do not have that one yet. Here is where to look, and you can ask us.";'
-      '[["Browse all 17 tools","/tools/"],["Read the articles","/articles/"],["Ask us your question","mailto:%s?subject="+encodeURIComponent("A question for Extra Cheddar")+"&body="+encodeURIComponent(q)]].forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.href=x[1];a.textContent=x[0];li.appendChild(a);ul.appendChild(li)})}'
-      'out.appendChild(h);out.appendChild(ul)})})()</script>') % (json.dumps([[q, u, tg, kw] for (q, u, tg, pl, kd, kw) in ASKS]), SHOWN, EMAIL)
+              '<button class="btn big" type="submit">Find it</button></div></form><div id="fres" aria-live="polite"></div><p class="fask"><a href="/answers/">Browse all %d quick answers</a></p></div>') % (len(ANSWERS), len(ANSWERS))
+    FINDER_TPL = r"""<script>(function(){var D=__D__,SHOWN=__SHOWN__,EMAIL="__EMAIL__";function $(s){return document.querySelector(s)}
+var asks=$("#asks"),cards=[].slice.call(asks.children),btn=$("#showall"),mode="all",expanded=false;
+function paint(){cards.forEach(function(c,i){var ok=mode==="all"?(expanded||i<SHOWN):c.getAttribute("data-p")===mode;c.hidden=!ok});btn.hidden=!(mode==="all"&&!expanded)}
+btn.addEventListener("click",function(){expanded=true;paint()});
+[].forEach.call(document.querySelectorAll(".qf"),function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-f");
+[].forEach.call(document.querySelectorAll(".qf"),function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});paint()})});paint();
+var STOP="the a an and or of to for in on is are do does did how what why when where which who should can could would my me i it this that with about from have has be get your you our we there any".split(" ");
+function stem(w){if(/(x|s|ch|sh|z)es$/.test(w))return w.slice(0,-2);if(w.length>3&&/s$/.test(w)&&!/ss$/.test(w))return w.slice(0,-1);return w}
+function toks(t){return t.toLowerCase().replace(/[^a-z0-9 -]/g," ").split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0}).map(stem)}
+function hit(a,b){return a===b||(a.length>3&&b.length>3&&a.slice(0,4)===b.slice(0,4))}
+function has(list,w){return list.some(function(x){return hit(w,x)})}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+function link(href,txt){var a=el("a","",txt);a.href=href;return a}
+function askUs(q){return "mailto:"+EMAIL+"?subject="+encodeURIComponent("A question for Extra Cheddar")+"&body="+encodeURIComponent(q)}
+$("#finder").addEventListener("submit",function(e){e.preventDefault();var q=$("#fq").value.trim(),out=$("#fres");out.textContent="";if(!q)return;
+var qt=toks(q),seen={};qt=qt.filter(function(w){return seen[w]?false:(seen[w]=1)});
+var GEN=["tax","money","pay","income","work","need","make","much","cost","free","help","start","best","good","new"];
+function wt(w){return GEN.indexOf(w)>=0?0.5:1}
+var tot=0;qt.forEach(function(w){tot+=wt(w)});
+var sc=D.map(function(d){var qs=toks(d[0]),ks=toks(d[3]),s=0,m=0,ng=0;qt.forEach(function(w){var a=has(qs,w),b=!a&&has(ks,w);if(a||b){s+=(a?2:1)*wt(w);m+=wt(w);if(wt(w)===1)ng++}});return {d:d,s:s,cov:tot?m/tot:0,ng:ng}})
+.filter(function(x){return x.ng>=1&&x.cov>=0.5}).sort(function(a,b){return b.s-a.s||(b.d[4]?1:0)-(a.d[4]?1:0)}).slice(0,3);
+var strong=sc.length&&sc[0].cov>=0.6&&sc[0].d[4]&&(sc[0].ng>=2||qt.length<=2||sc[0].cov>=0.9);
+if(!strong&&sc.length){sc=sc.map(function(x){x.d=x.d.slice(0,4).concat(["",""]);return x})}
+if(sc.length){var top=sc[0].d;
+if(top[4]){var box=el("div","fans");box.appendChild(el("p","fh","Here is our answer:"));var h=el("h4");h.appendChild(link(top[1],top[0]));box.appendChild(h);
+box.appendChild(el("p","fa",top[4]));var r=el("p","fr");r.appendChild(el("b","","The Rind: "));r.appendChild(document.createTextNode(top[5]));box.appendChild(r);
+box.appendChild(link(top[1],"Read the full answer \u2192"));out.appendChild(box);sc=sc.slice(1)}
+if(sc.length){out.appendChild(el("p","fh",top[4]?"Also try:":"Try one of these:"));var ul=el("ul","fl");sc.forEach(function(x){var li=el("li");li.appendChild(link(x.d[1],x.d[0]));ul.appendChild(li)});out.appendChild(ul)}
+}else{out.appendChild(el("p","fh","We do not have that one yet. Here is where to look, and you can ask us."));var ul2=el("ul","fl");
+[["Browse all quick answers","/answers/"],["Browse all 17 tools","/tools/"],["Read the articles","/articles/"]].forEach(function(x){var li=el("li");li.appendChild(link(x[1],x[0]));ul2.appendChild(li)});out.appendChild(ul2)}
+var ask=el("p","fask");ask.appendChild(document.createTextNode(sc.length||out.querySelector(".fans")?"Not what you meant? ":"Want us to answer it? "));ask.appendChild(link(askUs(q),"Send us your question"));
+ask.appendChild(document.createTextNode(". It opens your email app. We only see it if you send it."));out.appendChild(ask)})})()</script>"""
+    FINDER_JS = (FINDER_TPL.replace("__D__", json.dumps([[q, u, tg, kw, "", ""] for (q, u, tg, pl, kd, kw) in ASKS] + [[a["q"], "/answers/%s/" % a["id"], "Quick answer", a["q"] + " " + a["kw"], a["a"], a["catch"]] for a in ANSWERS]).replace("</", "<\\/"))
+                 .replace("__SHOWN__", str(SHOWN)).replace("__EMAIL__", EMAIL))
     pcls = {"earn":"p-earn","keep":"p-keep","grow":"p-grow","save":"p-save"}
     pil = '<div class="pills">' + "".join('<a class="pill %s" href="/%s/"><b>%s</b><span>%s</span><i>&rarr;</i></a>' % (pcls[k], k, v[0], esc(v[1])) for k, v in PILLARS.items()) + '</div>'
     latest = sorted(arts, key=lambda a: a[0].get("date",""), reverse=True)[:3]
