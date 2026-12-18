@@ -82,3 +82,20 @@ h2.big{font-size:clamp(30px,5.5vw,44px);margin:0 0 .3em;font-weight:800;letter-s
 @media (max-width:640px){.h-hero-in{grid-template-columns:1fr}.wedge{width:130px;order:-1;margin-bottom:-6px}.h-hero{padding-block:30px 40px}}
 .h-hero h1{line-height:1.1}
 .tile .tag{display:inline-block}
+/* home: question filter + finder */
+.qfilter{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.qf{font:700 15px var(--body);background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:7px 16px;cursor:pointer}
+.qf.on{background:var(--cheddar);color:#1C1B33;box-shadow:2px 2px 0 var(--ink)}
+.asks .ask[hidden]{display:none}
+.more-row{margin:22px 0 0}
+.more-row .btn{font:700 17px var(--body);cursor:pointer}
+.finder{margin-top:40px;border:1.5px solid var(--ink);border-radius:18px;background:var(--surface);padding:22px;box-shadow:4px 4px 0 var(--ink)}
+.finder h3{font:800 clamp(22px,4vw,28px)/1.15 var(--display);margin:0 0 12px}
+.frow{display:flex;gap:10px;flex-wrap:wrap}
+.frow input{flex:1 1 260px;min-width:0;font:17px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:12px;padding:13px 14px}
+.frow .btn.big{cursor:pointer;font-family:var(--body)}
+.fh{margin:16px 0 6px;font-weight:700}
+.fl{margin:0;padding-left:20px}
+.fl li{margin:6px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}

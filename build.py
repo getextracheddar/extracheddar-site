@@ -2,7 +2,7 @@
 """Extra Cheddar site builder. Plain Python 3, no installs.
 Run:  python3 build.py      Output goes to public/ (deploy that folder).
 Edit content in the CONTENT section below or in src/articles/*.md, then rebuild."""
-import re, shutil, html, datetime
+import re, shutil, html, datetime, json
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -222,10 +222,58 @@ def build():
     STICKER = ('<svg class="wedge" viewBox="0 0 220 180" role="img" aria-label="A wedge of cheddar"><path d="M12 150 L208 120 L208 150 Q208 164 194 166 L26 172 Q12 172 12 158Z" fill="#E59A00" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
                '<path d="M12 150 L208 120 L150 22 Q142 10 130 16Z" fill="#FFC21F" stroke="#1C1B33" stroke-width="5" stroke-linejoin="round"/>'
                '<circle cx="128" cy="78" r="11" fill="#1C1B33"/><circle cx="92" cy="112" r="15" fill="#1C1B33"/><circle cx="162" cy="108" r="8" fill="#1C1B33"/><circle cx="60" cy="136" r="7" fill="#E59A00" stroke="#1C1B33" stroke-width="4"/></svg>')
-    asks = [("Do I have to file taxes?","first-return","Taxes"),("What does delivery really pay?","gig-take-home","Earning"),
-            ("How much of this goes to tax?","side-hustle-tax-slice","Taxes"),("Am I missing free money?","free-money-list","Saving"),
-            ("How much should I charge?","what-to-charge","Earning"),("Where should my cash live?","where-to-keep-cash","Saving")]
-    askhtml = '<div class="asks">' + "".join('<a class="ask c%d" href="/tools/%s/"><span class="tag">%s</span><b>%s</b><i>1-minute tool &rarr;</i></a>' % (n % 4, sl, tg, q) for n, (q, sl, tg) in enumerate(asks)) + '</div>'
+    # (question, url, tag, pillar, kind, keywords)
+    ASKS = [
+     ("Which side hustle fits me?","/tools/ten-side-hustles/","Earning","earn","tool","side hustle gig job lane pick match idea ideas extra money"),
+     ("I have a car. What can I do with it?","/articles/8-more-side-hustles/","Earning","earn","article","car vehicle drive driving grocery instacart hauling moving"),
+     ("I have no money. How do I start earning?","/articles/ten-side-hustles/","Earning","earn","article","broke start begin free no money zero cash startup"),
+     ("What does delivery really pay?","/tools/gig-take-home/","Earning","earn","tool","doordash uber lyft instacart grubhub delivery rideshare gig app driver pay take-home gas"),
+     ("How much should I charge?","/tools/what-to-charge/","Earning","earn","tool","price rate quote freelance hourly charge clients"),
+     ("What is hiring this season?","/tools/seasonal-jobs/","Earning","earn","tool","seasonal holiday summer winter job hiring temp work"),
+     ("What should I ask about a temp job?","/tools/temp-job-questions/","Earning","earn","tool","temp agency staffing interview questions offer contract"),
+     ("Do I have to file taxes?","/tools/first-return/","Taxes","earn","tool","file filing taxes return required first income owe w-2 threshold"),
+     ("How much of my hustle money goes to tax?","/tools/side-hustle-tax-slice/","Taxes","earn","tool","tax 1099 self-employment set aside percent slice quarterly owe"),
+     ("Do I owe tax on my side hustle?","/articles/taxes-for-side-hustlers/","Taxes","earn","article","1099 self-employed taxes side hustle owe deduction write-off business income"),
+     ("How do I file my first tax return?","/articles/first-tax-return/","Taxes","earn","article","first tax return file how w-2 refund form 1040 deadline"),
+     ("Should I track my miles?","/tools/mileage-log/","Taxes","earn","tool","mileage miles driving deduction log irs odometer"),
+     ("How do I budget when my pay changes?","/tools/uneven-income-budget/","Budgeting","keep","tool","budget irregular uneven variable income paycheck plan tips"),
+     ("What is an emergency fund, and how do I start one?","/tools/build-your-wheel/","Saving","keep","tool","emergency fund wheel rainy day cushion safety net savings goal"),
+     ("Which subscriptions should I cancel?","/tools/subscription-cleanout/","Budgeting","keep","tool","subscription subscriptions netflix spotify cancel recurring streaming membership"),
+     ("What does moving out really cost?","/tools/move-in-costs/","Budgeting","keep","tool","move moving out apartment rent deposit first month cost lease roommate"),
+     ("Where should my cash live?","/tools/where-to-keep-cash/","Saving","keep","tool","bank account savings checking high-yield hysa where keep cash interest"),
+     ("How does a credit score work?","/tools/credit-score-basics/","Credit","grow","tool","credit score card debt fico history building loan"),
+     ("Roth IRA, or just save?","/tools/roth-vs-saving/","Investing","grow","tool","roth ira retirement invest investing 401k save long-term"),
+     ("Am I missing free money?","/tools/free-money-list/","Saving","save","tool","free money benefits discount student deals rebate refund unclaimed grants"),
+     ("Is cashback worth it?","/tools/cashback-reality-check/","Saving","save","tool","cashback rewards points credit card cash back miles worth"),
+    ]
+    SHOWN = 9
+    def ask_card(n, q, u, tg, pl, kind):
+        return '<a class="ask c%d" data-p="%s" href="%s"><span class="tag">%s</span><b>%s</b><i>%s &rarr;</i></a>' % (n % 4, pl, u, tg, esc(q), "1-minute tool" if kind == "tool" else "Read the article")
+    askhtml = ('<div class="qfilter" role="group" aria-label="Filter questions"><button type="button" class="qf on" data-f="all" aria-pressed="true">All</button>'
+               + "".join('<button type="button" class="qf" data-f="%s" aria-pressed="false">%s</button>' % (k, PILLARS[k][0]) for k in PILLARS) + '</div>'
+               + '<div class="asks" id="asks">' + "".join(ask_card(n, q, u, tg, pl, kd) for n, (q, u, tg, pl, kd, kw) in enumerate(ASKS)) + '</div>'
+               + '<p class="more-row"><button type="button" class="btn" id="showall" hidden>Show all %d questions</button></p>' % len(ASKS))
+    finder = ('<div class="finder"><h3>Don\'t see yours? Type it.</h3><form id="finder" role="search"><label class="vh" for="fq">Your question</label>'
+              '<div class="frow"><input id="fq" type="search" placeholder="e.g. should I pay off my card or save?" autocomplete="off" maxlength="120">'
+              '<button class="btn big" type="submit">Find it</button></div></form><div id="fres" aria-live="polite"></div></div>')
+    FINDER_JS = ('<script>(function(){var D=%s,SHOWN=%d;function $(s){return document.querySelector(s)}'
+      'var asks=$("#asks"),cards=[].slice.call(asks.children),btn=$("#showall"),mode="all",expanded=false;'
+      'function paint(){var vis=0;cards.forEach(function(c,i){var ok=mode==="all"?(expanded||i<SHOWN):c.getAttribute("data-p")===mode;c.hidden=!ok;if(ok)vis++});'
+      'btn.hidden=!(mode==="all"&&!expanded)}'
+      'btn.addEventListener("click",function(){expanded=true;paint()});'
+      '[].forEach.call(document.querySelectorAll(".qf"),function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-f");'
+      '[].forEach.call(document.querySelectorAll(".qf"),function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});paint()})});paint();'
+      'var STOP="the a an and or of to for in on is are do does did how what why when where which who should can could would my me i it this that with about from have has be get your you our we".split(" ");'
+      'function toks(t){return t.toLowerCase().replace(/[^a-z0-9 -]/g," ").split(/\\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0})}'
+      'function hit(a,b){return a===b||(a.length>3&&b.length>3&&(a.slice(0,4)===b.slice(0,4)))}'
+      '$("#finder").addEventListener("submit",function(e){e.preventDefault();var q=$("#fq").value.trim(),out=$("#fres");out.textContent="";if(!q)return;'
+      'var qt=toks(q),sc=D.map(function(d){var it=toks(d[0]+" "+d[3]),s=0;qt.forEach(function(w){if(it.some(function(x){return hit(w,x)}))s++});return {d:d,s:s}})'
+      '.filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,3);'
+      'var h=document.createElement("p");h.className="fh";var ul=document.createElement("ul");ul.className="fl";'
+      'if(sc.length){h.textContent="Try one of these:";sc.forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.href=x.d[1];a.textContent=x.d[0];li.appendChild(a);ul.appendChild(li)})}'
+      'else{h.textContent="We do not have that one yet. Here is where to look, and you can ask us.";'
+      '[["Browse all 17 tools","/tools/"],["Read the articles","/articles/"],["Ask us your question","mailto:%s?subject="+encodeURIComponent("A question for Extra Cheddar")+"&body="+encodeURIComponent(q)]].forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.href=x[1];a.textContent=x[0];li.appendChild(a);ul.appendChild(li)})}'
+      'out.appendChild(h);out.appendChild(ul)})})()</script>') % (json.dumps([[q, u, tg, kw] for (q, u, tg, pl, kd, kw) in ASKS]), SHOWN, EMAIL)
     pcls = {"earn":"p-earn","keep":"p-keep","grow":"p-grow","save":"p-save"}
     pil = '<div class="pills">' + "".join('<a class="pill %s" href="/%s/"><b>%s</b><span>%s</span><i>&rarr;</i></a>' % (pcls[k], k, v[0], esc(v[1])) for k, v in PILLARS.items()) + '</div>'
     latest = sorted(arts, key=lambda a: a[0].get("date",""), reverse=True)[:3]
@@ -234,7 +282,7 @@ def build():
             '<h1>Money stuff, <span class="hl">minus the snooze.</span></h1>'
             '<p class="h-sub">Free tools and short, honest articles on side hustles, saving and your first taxes. We say the catch out loud, and we make it fun.</p>'
             '<p class="h-btns"><a class="btn big" href="#start">What do you want to know?</a><a class="btn big ghost" href="/tools/">Browse all 17 tools</a></p></div>' + STICKER + '</div></section>'
-            '<section class="wrap wide sec" id="start"><h2 class="big">Start with your question</h2><p class="lede">Pick the one that sounds like you. Each takes about a minute and keeps what you type on your device.</p>' + askhtml + '</section>'
+            '<section class="wrap wide sec" id="start"><h2 class="big">Start with your question</h2><p class="lede">Pick the one that sounds like you. Each takes about a minute and keeps what you type on your device.</p>' + askhtml + finder + '</section>'
             '<section class="alex"><div class="wrap wide alex-in"><p class="chip dark">Meet Alex (made up)</p><h2>Alex cleared $5,000 delivering on weekends.</h2>'
             '<p class="alex-p">The tax bill lands somewhere between <b>$1,260 and $1,730</b>. Nobody withholds anything on 1099 money, so Alex has to set it aside. Here is where the cheddar goes.</p>'
             '<p><a class="btn big" href="/articles/taxes-for-side-hustlers/">Read Alex\'s story</a></p></div></section>'
@@ -243,6 +291,7 @@ def build():
             '<section class="rindband"><div class="wrap wide"><h2>The Rind</h2><p>The fine print. The catch. The part everybody hides at the bottom. <b>We put it up top.</b> Every tool and article says where the catch is, and says when something is only our suggestion.</p></div></section>'
             '<section class="wrap wide sec"><h2 class="big">Follow along</h2><p>Short videos and posts at <b>%s</b>.</p>'
             '<!-- NEWSLETTER: paste the newsletter signup embed here once the tool is chosen --></section>') % HANDLE
+    home += FINDER_JS
     page("/", "Extra Cheddar", "Money stuff, minus the snooze. Free tools and short articles on side hustles, saving and first-earner money for adults 18+.", home, bare=True)
     page("/about/", "About", "What Extra Cheddar is and who it's for.", ABOUT)
     page("/disclosures/", "Disclosures", "Educational-only notice, where our numbers come from and how we handle your data.", DISCLOSURES)

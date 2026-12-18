@@ -348,7 +348,7 @@ details.sources a { color: var(--ink); text-underline-offset: 2px; }
       <div><button class="btn" type="button" id="go-pick" disabled>Show my lanes</button></div>
       <div id="picks-wrap" hidden>
         <ol class="picks" id="picks" aria-live="polite"></ol>
-        <p class="small" style="margin-top:10px">These are a starting point. Card 3 has the pay and the catch for all ten.</p>
+        <p class="small" style="margin-top:10px">These are a starting point. Card 3 has the pay and the catch for the first ten. The other eight are in <a href="/articles/8-more-side-hustles/">8 More Side Hustles</a>.</p>
         <div style="margin-top:10px"><button class="btn quiet" type="button" data-go="2">See all ten</button></div>
       </div>
     </section>
@@ -584,7 +584,15 @@ details.sources a { color: var(--ink); text-underline-offset: 2px; }
     { n: 'Paid user testing', s: 'Mild', a: ['time', 'stuff'], st: 'flex', w: 'Free to start and fits spare half hours. Treat it as pocket money.' },
     { n: 'Tutoring', s: 'Sharp', a: ['skill'], st: 'steady', w: 'A subject you know, repeat students and strong hourly pay.' },
     { n: 'Babysitting', s: 'Medium', a: ['time'], st: 'steady', w: 'Regular families make the hours predictable.' },
-    { n: 'Yard work', s: 'Medium', a: ['time', 'stuff'], st: 'steady', w: 'Repeat customers in season, and low startup cost.' }
+    { n: 'Yard work', s: 'Medium', a: ['time', 'stuff'], st: 'steady', w: 'Repeat customers in season, and low startup cost.' },
+    { n: 'Grocery shopping and delivery', s: 'Mild', a: ['car'], st: 'flex', w: 'Pick your hours, but tips and the car decide what you keep.', more: 1 },
+    { n: 'Moving and hauling help', s: 'Medium', a: ['time'], st: 'flex', w: 'A strong back and a free Saturday are the whole startup cost.', more: 1 },
+    { n: 'House cleaning', s: 'Medium', a: ['time'], st: 'steady', w: 'Recurring clients make it steady once the references build.', more: 1 },
+    { n: 'Car detailing', s: 'Medium', a: ['time', 'stuff'], st: 'flex', w: 'Weekend work with a vacuum and supplies, and weather picks your schedule.', more: 1 },
+    { n: 'Video editing', s: 'Extra sharp', a: ['skill'], st: 'flex', w: 'High ceiling, but you need a portfolio before anyone pays.', more: 1 },
+    { n: 'Tech help for people', s: 'Sharp', a: ['skill'], st: 'flex', w: 'Strong pay for being the person everyone already calls.', more: 1 },
+    { n: 'Selling handmade or digital goods', s: 'Mild', a: ['stuff', 'skill'], st: 'flex', w: 'Cheap to try, slow to find buyers.', more: 1 },
+    { n: 'Renting out a parking space', s: 'Mild', a: ['stuff'], st: 'steady', w: 'Small, steady money if you control a space you can rent.', more: 1 }
   ];
   var pick1 = null, pick2 = null, goBtn = $('#go-pick');
   function selectChip(attr, val) {
@@ -604,7 +612,9 @@ details.sources a { color: var(--ink); text-underline-offset: 2px; }
       var bd = document.createElement('span'); bd.className = 'badge ' + (o.h.s === 'Extra sharp' ? 'b-extra' : 'b-' + o.h.s.toLowerCase()); bd.textContent = o.h.s;
       t.appendChild(bd);
       var w = document.createElement('p'); w.className = 'w'; w.textContent = o.h.w;
-      li.appendChild(t); li.appendChild(w); ol.appendChild(li);
+      li.appendChild(t); li.appendChild(w);
+      if (o.h.more) { var ml = document.createElement('p'); ml.className = 'small'; var ma = document.createElement('a'); ma.href = '/articles/8-more-side-hustles/'; ma.target = '_top'; ma.textContent = 'Pay and the catch: read the full write-up'; ml.appendChild(ma); li.appendChild(ml); }
+      ol.appendChild(li);
     });
     $('#picks-wrap').hidden = false;
   });
