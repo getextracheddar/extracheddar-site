@@ -57,7 +57,6 @@ ABOUT = """<h1>About</h1>
 <h2>How we talk about cheese</h2>
 <p>The cheese is seasoning. Cheddar is money. The Rind is the fine print, and we read it so you don't have to guess. A Slice is a small step you can actually do. The Wheel is your emergency fund.</p>
 <h2>Who's behind it</h2>
-<!-- TODO: final wording depends on how the host is credited. Current text is the approved draft A. -->
 <p>I started Extra Cheddar because money advice for people in their first stretch of earning is either boring or aimed at someone with a bigger paycheck and a better pension. I'm not a financial advisor. I read the sources, run the math, say the catch out loud and link everything so you can check me. If I got something wrong, tell me.</p>
 <p>Questions or corrections? Write to <a href="mailto:%(e)s">%(e)s</a>. If we got a number wrong, we want to know.</p>""" % {"e": EMAIL}
 AFFILIATES_LIVE = False  # set True once any affiliate link is on the site
