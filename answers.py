@@ -333,3 +333,269 @@ add("eating-out-cost", "save", "How much does eating out really cost?",
     "Those are example numbers. Add up your own last month before you decide what to change.",
     ("/tools/subscription-cleanout/", "Subscription Cleanout"),
     "eating out restaurants lunch takeout delivery food cost coffee yearly add up spending fast food doordash")
+
+# ================= BATCH 3 (2026-12-22): evergreen how-it-works answers =================
+EV = "Evergreen how-it-works answer, no figures to go stale. Added 2026-12-22."
+
+# ---------------- EARN ----------------
+add("hobby-or-business", "earn", "Is my side hustle a hobby or a business?",
+    "The IRS looks at whether you run it to make a profit: you track the money, you charge real prices, you put in regular time and you try to improve it. Either way, the money you earn is income you report.",
+    "The label changes which costs you can write off. Hobby costs are generally not deductible, so keep records that show you're actually running a business.",
+    ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
+    "hobby business side hustle profit motive irs deduct expenses count as business sell crafts",
+    "Check the IRS hobby-vs-business rules each filing season; deduction rules for hobby expenses have changed before.")
+
+add("self-employment-tax", "earn", "What is self-employment tax?",
+    "It's the Social Security and Medicare tax you pay yourself when you work for yourself. It's 15.3% of your net earnings (the 12.4% + 2.9% an employer would normally split with you), figured on 92.35% of net earnings, and half of it is deductible.",
+    "It's on top of income tax, and it's the slice most first-timers don't see coming. Federal only; your state may add its own.",
+    ("/tools/side-hustle-tax-slice/", "Side Hustle Tax Slice"),
+    "self-employment tax se tax 15.3 social security medicare schedule se freelancer contractor surprise",
+    "Verified earlier in the Rind-of-the-week post (15.3%, 92.35%). Re-check the Social Security wage cap yearly if we ever quote it.")
+
+add("track-side-income", "earn", "How do I keep track of side hustle money?",
+    "Open a separate account just for the hustle. Run all the income and expenses through it, and note the date, who paid and what for. At tax time, your records are already done.",
+    "Mixing it with your regular spending is the easy way to lose track of deductions and lose track of what you owe.",
+    ("/tools/mileage-log/", "Mileage Log"),
+    "track income bookkeeping separate account records receipts spreadsheet organize expenses side hustle taxes",
+    EV)
+
+add("sell-old-stuff-tax", "earn", "Do I pay tax when I sell my old stuff?",
+    "Usually not, if you sell personal items for less than you paid. That's a loss, not a gain. If you sell something for more than you paid, the profit can be taxable. Buying things to resell on a regular basis is a business.",
+    "Payment apps and marketplaces may send you a form for large amounts. A form doesn't mean you owe tax, but keep what you paid so you can show a loss.",
+    ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
+    "sell old stuff used items ebay facebook marketplace poshmark depop resell flipping garage sale taxable profit loss",
+    "Rules for resale and reporting thresholds change; re-check the 1099-K threshold wording if we add a figure.")
+
+add("deduct-phone", "earn", "Can I deduct my phone for my side hustle?",
+    "You can generally deduct the share you use for the hustle. If 40% of your phone use is for work, 40% of the bill is the number to look at.",
+    "You need a reasonable way to show the split, and personal use doesn't count. Keep it simple and honest.",
+    ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
+    "deduct phone cell bill internet laptop equipment business use percentage write off expenses",
+    "Business-use-percentage rule; confirm in IRS Pub 535 if we add detail.")
+
+add("first-day-forms", "earn", "What forms do I fill out when I start a new job?",
+    "Usually two. A W-4 tells your employer how much tax to take out of each paycheck. An I-9 proves you're allowed to work in the U.S. You'll also set up direct deposit.",
+    "If you get the W-4 wrong, you either owe tax in April or lend the government money all year. You can change it later.",
+    ("/tools/seasonal-jobs/", "Seasonal Jobs"),
+    "new job first day forms w-4 i-9 paperwork onboarding direct deposit hired start work",
+    EV)
+
+add("ask-for-raise", "earn", "How do I ask for a raise?",
+    "Pick a calm moment, not a crisis. Bring what you've done and what the work is worth, name a number, and ask for a time to talk. Short and specific works better than a speech.",
+    "The answer might be no or not yet. Ask what it would take to get a yes, and write down the date to ask again.",
+    ("/tools/what-to-charge/", "What To Charge"),
+    "raise ask boss pay salary negotiate promotion more money job worth underpaid",
+    EV)
+
+add("get-paid-clients", "earn", "How do I make sure clients actually pay me?",
+    "Agree on the price and the date in writing before you start. Ask for part up front on bigger jobs. Send an invoice the day you finish, with the due date on it.",
+    "Even careful people get paid late sometimes. Send a friendly reminder the day after the due date, and don't start more work for someone who owes you for the last job.",
+    ("/tools/what-to-charge/", "What To Charge"),
+    "client pay invoice late payment freelance deposit contract agreement get paid chasing unpaid",
+    EV)
+
+add("work-check-boss", "earn", "Can my main job stop me from having a side hustle?",
+    "Sometimes. Read your contract and employee handbook for words like outside work, conflict of interest or moonlighting. Many employers don't mind if it doesn't compete and doesn't touch your hours.",
+    "Don't use work time, equipment or clients for your hustle. When in doubt, ask your manager in a calm, plain way.",
+    ("/articles/ten-side-hustles/", "10 side hustles with no money"),
+    "boss employer allowed side hustle moonlighting contract handbook conflict of interest second job permission",
+    "Rules vary by employer and state; this is general information.")
+
+# ---------------- KEEP ----------------
+add("how-to-budget", "keep", "How do I make a budget when I've never had one?",
+    "Start with last month. List what came in, then what went out, then put each item into needs, wants or savings. A budget is a plan for the next month, based on what really happened.",
+    "Don't build it from a guess. The first month will feel off; adjust and keep going.",
+    ("/tools/uneven-income-budget/", "Uneven Income Budget"),
+    "budget how to start make a budget plan beginner monthly spending tracking needs wants",
+    EV)
+
+add("fifty-thirty-twenty", "keep", "What is the 50/30/20 rule?",
+    "A starting point: about 50% of your take-home pay for needs, 30% for wants and 20% for saving and paying off debt. It's a rough guide, not a law.",
+    "In an expensive city or on a low income, needs can take more than half. Start with what's real and nudge it.",
+    ("/tools/build-your-wheel/", "Build Your Wheel"),
+    "50 30 20 rule budget percent needs wants savings split rule of thumb",
+    "A common rule of thumb; it's labeled as a guide in the answer.")
+
+add("gross-vs-net", "keep", "What is the difference between gross and net pay?",
+    "Gross is what you earn before anything comes out. Net, or take-home pay, is what lands in your account after taxes and deductions like health insurance or a retirement plan.",
+    "Budget with net, not gross. Planning on the bigger number is how a month ends up short.",
+    ("/answers/pay-stub/", "How to read a pay stub"),
+    "gross net pay take-home paycheck difference salary after tax deductions what i actually get",
+    EV)
+
+add("automate-savings", "keep", "What does 'pay yourself first' mean?",
+    "Move money to savings the day you're paid, before you spend. Set up an automatic transfer so you don't have to decide each time.",
+    "Start small enough that you won't pull it back out. A small amount that stays beats a big one that doesn't.",
+    ("/tools/build-your-wheel/", "Build Your Wheel"),
+    "pay yourself first automatic transfer savings automate auto save habit payday",
+    EV)
+
+add("sinking-fund", "keep", "What is a sinking fund?",
+    "A small pot of money for a cost you know is coming, like car registration, a trip or holiday gifts. You divide the total by the months left and set that amount aside each month.",
+    "It's different from an emergency fund. An emergency fund is for surprises; a sinking fund is for things you saw coming.",
+    ("/tools/build-your-wheel/", "Build Your Wheel"),
+    "sinking fund save for planned expense irregular bills annual car registration holiday gifts trip",
+    EV)
+
+add("bank-or-credit-union", "keep", "Bank or credit union: which is better?",
+    "Both can be fine. Credit unions are member-owned and often have lower fees and better rates. Big banks usually have more branches and apps. Compare fees, rates and what you need.",
+    "Check that it's insured: FDIC for banks, NCUA for credit unions. Both protect up to $250,000 per depositor in the standard case.",
+    ("/tools/where-to-keep-cash/", "Where To Keep Cash"),
+    "bank credit union which better fees checking account open choose local online insured ncua",
+    "$250,000 FDIC/NCUA standard amount verified on fdic.gov 2026-12-22 (NCUA figure not separately re-checked).")
+
+add("is-my-money-insured", "keep", "Is my money safe in the bank?",
+    "If it's an FDIC-insured bank, deposits are protected up to $250,000 per depositor, per bank, per ownership category. That covers checking, savings and CDs.",
+    "Insurance covers the bank failing, not you getting scammed. It also doesn't cover stocks, crypto or most apps unless the money sits at an insured bank.",
+    ("/tools/where-to-keep-cash/", "Where To Keep Cash"),
+    "fdic insured safe bank failure deposit insurance 250000 protected apps chime venmo cash app crypto",
+    "Verified 2026-12-22 against fdic.gov: $250,000 per depositor, per insured bank, per ownership category.")
+
+add("stolen-card", "keep", "What do I do if my debit or credit card is stolen?",
+    "Call the number on the back of your card or use the bank's app to lock it and report it right away. Then check your recent charges and ask for a new card.",
+    "Speed matters. Rules protect you more the sooner you report, and a debit card pulls money straight from your account, so watch it closely.",
+    ("/answers/overdraft-fees/", "Overdraft fees"),
+    "stolen card lost fraud unauthorized charge debit credit report lock freeze bank scam",
+    "General guidance; we don't quote liability limits. If we add them, verify against the CFPB.")
+
+add("split-with-roommates", "keep", "How do I split bills with roommates without drama?",
+    "Decide it before the first bill. Put recurring bills in one shared way, like a shared account or an app, and split by something fair. Write it down and put it where everyone can see.",
+    "Name one person to be on the lease and the account if possible, and agree what happens if someone moves out or pays late.",
+    ("/tools/move-in-costs/", "Move-In Costs"),
+    "roommates split bills rent utilities wifi venmo shared expenses fair housemate chores money",
+    EV)
+
+# ---------------- GROW ----------------
+add("credit-utilization", "grow", "What is credit utilization?",
+    "It's how much of your credit limit you're using. A $600 balance on a $1,500 limit is 40%. A common guideline is to stay under 30%, and lower is usually better.",
+    "The 30% line is a rule of thumb, not an official cutoff. Paying your card down before the statement date can help the number that gets reported.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "credit utilization ratio limit balance 30 percent score debt to limit paying down card",
+    "30% is a widely used guideline, not an official cutoff; keep that wording.")
+
+add("authorized-user", "grow", "What is an authorized user on a credit card?",
+    "It's someone added to another person's card account. The account's history can show on their credit report, which can help someone with no history start building one.",
+    "If the main cardholder pays late or maxes the card, it can hurt you. Only do it with someone who uses credit well and who you trust.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "authorized user parent credit card added build credit history piggyback thin file",
+    EV)
+
+add("pay-card-in-full", "grow", "Should I pay my credit card in full every month?",
+    "If you can, yes. Paying the full statement balance by the due date generally means no interest on your purchases.",
+    "Paying only the minimum keeps you in debt and the interest adds up fast. If you can't pay it all, pay as much as you can and never miss the due date.",
+    ("/answers/minimum-payment-trap/", "The minimum payment trap"),
+    "pay credit card in full statement balance interest grace period due date minimum carry balance",
+    EV)
+
+add("secured-card", "grow", "What is a secured credit card?",
+    "You put down a refundable deposit, and that becomes your credit limit. You use it like a normal card, and the issuer reports your payments to the credit bureaus, which builds your history.",
+    "Check that it reports to all three bureaus, watch for annual fees, and pay it off every month.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "secured credit card deposit build credit no history starter card limit refundable",
+    EV)
+
+add("what-is-index-fund", "grow", "What is an index fund?",
+    "It's a fund that holds a little of many companies and follows a market index, like the S&P 500. You buy one share of the fund and own a slice of all of them.",
+    "It can go down as well as up, and it's meant for money you won't need for years. Check the fund's fee, called the expense ratio.",
+    ("/tools/roth-vs-saving/", "Roth vs. Saving"),
+    "index fund etf s&p 500 diversified expense ratio low cost beginner investing broker",
+    "Educational only; no returns quoted.")
+
+add("what-is-inflation", "grow", "What is inflation, and why should I care?",
+    "Inflation means prices go up over time, so the same dollar buys less. It's why money sitting in an account that pays less than inflation slowly loses buying power.",
+    "Don't panic-spend or take big risks because of it. Do pick an account whose rate keeps up, and put long-term money where it can grow.",
+    ("/tools/where-to-keep-cash/", "Where To Keep Cash"),
+    "inflation prices rising cost of living buying power purchasing power savings interest rate",
+    EV)
+
+add("roth-income-limit", "grow", "Is there an income limit for a Roth IRA?",
+    "Yes. For 2026, a single filer can put in the full $7,500 with income under $153,000. The amount shrinks between $153,000 and $168,000 and is zero above that. Married filing jointly: $242,000 to $252,000.",
+    "The limit is based on modified adjusted gross income, and the numbers change most years. Check the current year before you contribute.",
+    ("/tools/roth-vs-saving/", "Roth vs. Saving"),
+    "roth ira income limit phase out contribution limit 7500 magi single married eligible too much money",
+    "Verified 2026-12-22: $7,500 limit; single phase-out $153,000-$168,000; joint $242,000-$252,000 (Vanguard, Fidelity). Update yearly (2027: $158,000 single, $250,000 joint per Fidelity).")
+
+add("fix-credit-report-error", "grow", "What if there's a mistake on my credit report?",
+    "Get your free reports at AnnualCreditReport.com, then dispute the error with the credit bureau that shows it, and with the company that reported it. Include proof and keep copies.",
+    "Disputes take time. Only dispute real errors; a true late payment generally stays on your report.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "credit report error mistake dispute wrong account fix bureau equifax experian transunion annualcreditreport",
+    "Verified 2026-12-22 that AnnualCreditReport.com offers free reports; dispute process is general.")
+
+add("cosign-loan", "grow", "Should I cosign a loan for someone?",
+    "Think of it as taking the loan yourself. If the other person misses a payment, the lender can come to you, and it can hurt your credit.",
+    "Only cosign if you could afford to pay the whole thing and you'd be okay if the relationship got awkward.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "cosign co-sign loan friend family parent responsible credit risk apartment car student",
+    EV)
+
+# ---------------- SAVE ----------------
+add("cheaper-phone-plan", "save", "How do I get a cheaper phone plan?",
+    "Look at what you really use, then compare. Prepaid plans and plans from smaller carriers that use the big networks are often cheaper. Check that coverage works where you live.",
+    "Watch for the price after the promo ends, and for charges to unlock or pay off a phone you owe on.",
+    ("/answers/negotiate-bill/", "How to negotiate a bill"),
+    "cheaper phone plan cell bill prepaid mvno carrier switch data lower wireless unlimited",
+    EV)
+
+add("free-trial-trap", "save", "How do I avoid the free trial trap?",
+    "Put the cancel date in your calendar the day you sign up, and use a reminder a day or two before. Read what it costs after the trial ends.",
+    "Many trials charge the full price on the first day after. Cancel as soon as you remember, since most let you keep it until the end.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "free trial cancel subscription auto renew charge forgot calendar reminder streaming app",
+    EV)
+
+add("buy-now-pay-later", "save", "Is buy now, pay later a good idea?",
+    "It can be fine if you'd buy the item anyway and you know you can pay every installment on time. It's still debt.",
+    "It makes spending feel smaller than it is, and late fees or stacked plans can sneak up. Ask yourself if you'd buy it if you had to pay in full today.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "buy now pay later bnpl afterpay klarna affirm installments split payments debt",
+    "Terms vary by provider; no figures quoted.")
+
+add("wait-24-hours", "save", "How do I stop impulse buying?",
+    "Use a waiting rule. Put the item in the cart, wait 24 hours, and then decide. For bigger things, wait a week.",
+    "If you still want it later and it fits your budget, buy it. That's not saving; it's spending on purpose.",
+    ("/tools/cashback-reality-check/", "Cashback Reality Check"),
+    "impulse buying stop spending wait 24 hours rule shopping cart online shopping self control",
+    "This is our own suggestion, not a rule; keep it labeled that way.")
+
+add("shop-car-insurance", "save", "How do I get cheaper car insurance?",
+    "Get quotes from a few companies for the same coverage, ask about discounts, and re-shop every year or two. Raising your deductible lowers the price if you could cover it.",
+    "Don't cut coverage below what your state requires, or what you'd need after a crash. The cheapest policy isn't a deal if it doesn't pay.",
+    ("/answers/negotiate-bill/", "How to negotiate a bill"),
+    "car insurance cheaper auto quotes shop around deductible discount lower premium compare",
+    EV)
+
+add("lower-utility-bill", "save", "How can I lower my utility bills?",
+    "Check your last few bills to see what's high. Common fixes: adjust the thermostat a few degrees, unplug things that use power when they're off, and wash full loads. Ask your utility about assistance programs.",
+    "Small changes add up slowly. Big savings usually come from heating and cooling.",
+    ("/tools/move-in-costs/", "Move-In Costs"),
+    "utility bills electric gas water lower reduce energy thermostat save heating cooling assistance",
+    EV)
+
+add("used-or-new-car", "save", "Should I buy a used or a new car?",
+    "A used car is usually cheaper to buy, and new cars lose value fastest in the first years. A new car may cost less to fix early on.",
+    "Count the full cost, not just the payment: insurance, gas, repairs and interest. Have a mechanic check any used car before you buy.",
+    ("/tools/gig-take-home/", "Gig App Take-Home"),
+    "used car new car buy vehicle first car loan payment depreciation insurance mechanic inspection",
+    "General guidance; no figures quoted.")
+
+add("free-fun-things", "save", "How do I have fun without spending much?",
+    "Libraries lend books, movies and often tools and passes. Parks, free community events and cooking with friends cost little. Many cities list free days at museums.",
+    "Fun is part of the plan. A small fun line in your budget means you won't blow it later.",
+    ("/tools/build-your-wheel/", "Build Your Wheel"),
+    "free fun cheap things to do library entertainment social friends budget date ideas events",
+    EV)
+
+add("no-spend-challenge", "save", "What is a no-spend challenge?",
+    "You pick a stretch, like a weekend or a month, and spend only on needs: rent, bills, food, transport. It shows you where the money was going.",
+    "Make it reasonable. A challenge you can finish teaches more than one you quit on day three.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "no spend challenge month cut spending reset budget frugal save money challenge",
+    EV)
+
+add("pet-on-taxes", "earn", "Can I claim my pet on my taxes?",
+    "Not as a dependent. Pets don't meet the IRS rules for one. A few costs can be deductible in special cases: a trained service animal (as a medical expense if you itemize), a working animal in your business, or out-of-pocket costs of fostering for a qualified nonprofit rescue (as a charitable gift if you itemize).",
+    "Everyday pet costs like food, vet bills for a regular pet and pet insurance are generally not deductible. Medical expenses only help once they pass 7.5% of your income, and you need records that show why the animal qualifies.",
+    ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
+    "pet dog cat claim dependent taxes deduct vet service animal foster dog guide animal write off pets",
+    "Verified 2026-12-22: no dependent; service animal under IRS Pub 502 (itemize, 7.5% of AGI floor); foster costs under Pub 526 via qualified 501(c)(3); business working animals. Emotional-support-only animals generally don't qualify (sources vary; wording kept cautious).")
