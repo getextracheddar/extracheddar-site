@@ -213,7 +213,9 @@ def build():
     for k, (name, blurb, slugs) in PILLARS.items():
         rel = [(m, b) for m, b in arts if m.get("pillar","").lower().startswith(name.lower()) or (m.get("tool") in slugs)]
         a = ('<h2>Articles</h2><div class="grid">' + "".join('<a class="tile" href="/articles/%s/"><b>%s</b><span>%s</span></a>' % (m["slug"], esc(m["title"]), esc(m["description"])) for m, _ in rel) + "</div>") if rel else ""
-        page("/%s/" % k, name, blurb, '<div class="hero"><h1>%s</h1><p class="lede">%s</p></div><h2>Tools</h2>%s%s' % (name, esc(blurb), tiles(slugs), a), wide=True)
+        qa = [x for x in ANSWERS if x["pillar"] == k]
+        qa_html = ('<h2>Quick answers</h2><ul class="fl alist">' + "".join('<li><a href="/answers/%s/">%s</a></li>' % (x["id"], esc(x["q"])) for x in qa) + '</ul><p><a class="more" href="/answers/">All quick answers &rarr;</a></p>') if qa else ""
+        page("/%s/" % k, name, blurb, '<div class="hero"><h1>%s</h1><p class="lede">%s</p></div><h2>Tools</h2>%s%s%s' % (name, esc(blurb), tiles(slugs), qa_html, a), wide=True)
 
     # tools index
     sections = "".join('<h2>%s</h2>%s' % (v[0], tiles(v[2])) for v in PILLARS.values())

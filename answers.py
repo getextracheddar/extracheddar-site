@@ -260,3 +260,76 @@ add("cashback-worth-it", "save", "Is cashback worth it?",
     "Spending more to earn rewards, or carrying a balance, wipes out the gain.",
     ("/tools/cashback-reality-check/", "Cashback Reality Check"),
     "cashback cash back rewards points app card worth it miles ibotta rakuten")
+
+# ---------------- Added Dec 22: more Grow, Save, Keep ----------------
+add("pay-stub", "keep", "How do I read my pay stub?",
+    "Start with gross pay (what you earned) and end with net pay (what you got). In between are pre-tax deductions like a 401(k) or health insurance, then taxes: federal income tax, Social Security (6.2%), Medicare (1.45%) and often state tax.",
+    "Check the hours and rate against what you worked. Payroll errors happen, and the sooner you report one the easier it is to fix.",
+    ("/tools/first-return/", "First Return Check"),
+    "pay stub paystub payslip read gross net deductions ytd year to date check breakdown fica withholding what is taken out")
+
+add("compound-interest", "grow", "What is compound interest?",
+    "Interest that earns interest. $1,000 at an example 5% a year becomes about $1,050 after one year and about $1,629 after ten, because each year's interest is added to what earns the next year's.",
+    "5% is an example, not a promise. Real rates change, and prices rise over time too.",
+    ("/tools/roth-vs-saving/", "Roth IRA vs Saving"),
+    "compound interest compounding grow growth interest on interest savings example how money grows time")
+
+add("start-early", "grow", "Does starting early really matter?",
+    "Yes, because time does most of the work. At an example 6% a year, $100 a month for 10 years grows to about $16,400. The same $100 a month for 30 years grows to about $100,500, even though you only put in three times as much.",
+    "Those are example numbers with steady returns. Real investments go up and down and can lose money.",
+    ("/tools/roth-vs-saving/", "Roth IRA vs Saving"),
+    "start early young time invest 100 a month 30 years 10 years compound retirement how long late begin now")
+
+add("rule-of-72", "grow", "What is the rule of 72?",
+    "A quick way to estimate how long money takes to double: divide 72 by the yearly rate. At an example 6%, it takes about 12 years. At 3%, about 24.",
+    "It is a rough shortcut, not exact, and the same math works against you on debt.",
+    ("/tools/roth-vs-saving/", "Roth IRA vs Saving"),
+    "rule of 72 double doubling how long money grow rate years estimate shortcut")
+
+add("minimum-payment-trap", "grow", "Why does paying only the minimum take so long?",
+    "Most of a small payment goes to interest. On a $2,000 balance at an example 24% APR, paying $50 a month takes about 81 months and costs about $2,060 in interest, so you pay back more than double.",
+    "A fixed payment is used here. Real minimum payments are often a percent of the balance and shrink, which stretches it out even more.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "minimum payment credit card balance interest pay off how long years apr trap debt only minimum")
+
+add("avalanche-snowball", "grow", "What is the debt avalanche vs the snowball?",
+    "Avalanche means paying extra on the highest-interest debt first, which costs the least overall. Snowball means paying off the smallest balance first, which gives you quick wins. In both, you pay at least the minimum on everything else.",
+    "The best method is the one you will stick with. Avalanche saves more, but only if you keep going.",
+    ("/tools/credit-score-basics/", "Credit Score Basics"),
+    "avalanche snowball debt payoff order which first highest interest smallest balance multiple cards loans strategy")
+
+add("negotiate-bill", "save", "Can I really negotiate my phone or internet bill?",
+    "Often, yes. Call the provider, say you are reviewing your budget, and ask what promotions or cheaper plans you qualify for. Mention a competitor's price if you have one, and ask politely for the retention department.",
+    "Promotions expire and some come with a new contract. Get the new price and the end date in writing before you hang up.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "negotiate bill lower phone internet cable cell wireless provider cheaper call retention promotion cancel threaten")
+
+add("bill-call-script", "save", "What do I say when I call to lower a bill?",
+    "Keep it short: \"I have been a customer for a while and I am reviewing my budget. What promotions or lower plans can you offer me?\" Then stop talking and listen. If the first person cannot help, ask for a supervisor or the retention team.",
+    "Stay calm and polite. Write down the agent's name and what they promised so you can point to it later.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "script what to say call lower bill negotiate phone supervisor retention ask discount promotion words")
+
+add("medical-bill-negotiate", "save", "Can I negotiate a medical bill?",
+    "Often you can. Ask for an itemized bill, check it for errors, and ask the billing office about financial assistance, discounts and payment plans before you pay or let it go to collections.",
+    "Rules and help programs vary by provider. Ask what is available before you assume you owe the full amount.",
+    ("/tools/free-money-list/", "Free Money List"),
+    "medical bill hospital doctor negotiate itemized financial assistance payment plan collections lower er surprise")
+
+add("groceries-cheaper", "save", "How do I spend less on groceries?",
+    "Plan a few meals around what you already have, shop with a list, compare unit prices, and try store brands. Do not shop hungry.",
+    "Buying in bulk only saves money if you actually use it. Food you throw away costs full price.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "groceries grocery food cheaper spend less budget meal plan store brand cook save money on food shopping list")
+
+add("unit-price", "save", "What is a unit price, and why does it matter?",
+    "It is the price per ounce, per count or per pound, shown on the shelf tag. It lets you compare two sizes or brands fairly, because the bigger package is not always the better deal.",
+    "Check that both prices use the same unit, such as ounces for both. Sales and coupons can flip the answer.",
+    ("/tools/cashback-reality-check/", "Cashback Reality Check"),
+    "unit price per ounce per pound bulk compare size shelf tag deal cheaper brand store")
+
+add("eating-out-cost", "save", "How much does eating out really cost?",
+    "More than it feels like. A $15 lunch three days a week is $45 a week, or about $2,340 a year.",
+    "Those are example numbers. Add up your own last month before you decide what to change.",
+    ("/tools/subscription-cleanout/", "Subscription Cleanout"),
+    "eating out restaurants lunch takeout delivery food cost coffee yearly add up spending fast food doordash")
