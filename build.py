@@ -69,9 +69,11 @@ DISCLOSURES = """<h1>Disclosures</h1>
 <p>Everything on Extra Cheddar is educational. We're not financial advisors, tax professionals or lawyers, and nothing here is advice for your specific situation. Rules, rates and limits change, and they differ by state. Before a big decision, check the source we link to or talk to a professional. Free help exists: the IRS runs free tax-prep sites (VITA) for people who qualify.</p>
 %(aff)s<h2>Where our numbers come from</h2>
 <p>We link to the source for every number, such as the IRS, the Department of Labor, the CFPB and the FTC. Each tool shows the date its numbers were last checked. Examples with made-up characters, like Alex, are labeled as made up. Where something is our own suggestion and not a sourced rule, we label it "Our suggestion."</p>
+<h2>How this site is made</h2>
+<p>Claude, an AI assistant made by Anthropic, helps research and write the tools, articles, quick answers and short videos on this site. The videos are text and simple animation, with no AI-generated people or voices. Every number links to its source so you can check it yourself, and we say when something is our own suggestion and not a sourced rule. If we get something wrong, tell us at hello@extracheddar.com and we'll fix it.</p>
 <h2>Your data</h2>
 <p>The tools run in your browser and keep what you enter on your own device. We don't ask you for an account, and we don't collect your numbers.</p>
-<p>The question box on the home page also runs in your browser. What you type stays on your device. If you choose "Send us your question," your email app opens with the question filled in, and we only receive it if you press send.</p>
+<p>The question box on the home page searches in your browser, and what you type stays on your device until you press "Send question." Then we receive the question, and your email only if you add one, as a plain email. We read it to answer you and to decide what to write next. We don't sell it or share it. If you'd like us to delete yours, email hello@extracheddar.com and say so.</p>
 <!-- TODO: if you add a newsletter, analytics or cookies, describe them here in plain words. -->
 <h2>Who it's for</h2>
 <p>Extra Cheddar is for adults, 18 and older.</p>
@@ -308,8 +310,20 @@ box.appendChild(link(top[1],"Read the full answer \u2192"));out.appendChild(box)
 if(sc.length){out.appendChild(el("p","fh",top[4]?"Also try:":"Try one of these:"));var ul=el("ul","fl");sc.forEach(function(x){var li=el("li");li.appendChild(link(x.d[1],x.d[0]));ul.appendChild(li)});out.appendChild(ul)}
 }else{out.appendChild(el("p","fh","We do not have that one yet. Here is where to look, and you can ask us."));var ul2=el("ul","fl");
 [["Browse all quick answers","/answers/"],["Browse all 17 tools","/tools/"],["Read the articles","/articles/"]].forEach(function(x){var li=el("li");li.appendChild(link(x[1],x[0]));ul2.appendChild(li)});out.appendChild(ul2)}
-var ask=el("p","fask");ask.appendChild(document.createTextNode(sc.length||out.querySelector(".fans")?"Not what you meant? ":"Want us to answer it? "));ask.appendChild(link(askUs(q),"Send us your question"));
-ask.appendChild(document.createTextNode(". It opens your email app. We only see it if you send it."));out.appendChild(ask)})})()</script>"""
+var matched=!!out.querySelector(".fans")||sc.length>0;
+var box2=el("div","fsend");box2.appendChild(el("p","fh",matched?"Not what you meant? Send us your question and we will answer it.":"Want us to answer this one? Send it to us."));
+var row=el("div","frow");
+var em=el("input");em.type="email";em.placeholder="Your email (optional, only if you want a reply)";em.maxLength=120;em.autocomplete="email";em.setAttribute("aria-label","Your email, optional");
+var hp=el("input","vh");hp.type="text";hp.name="website";hp.tabIndex=-1;hp.autocomplete="off";hp.setAttribute("aria-hidden","true");
+var sendBtn=el("button","btn","Send question");sendBtn.type="button";
+row.appendChild(em);row.appendChild(hp);row.appendChild(sendBtn);box2.appendChild(row);
+var st=el("p","fstatus");st.setAttribute("role","status");box2.appendChild(st);
+sendBtn.addEventListener("click",function(){sendBtn.disabled=true;st.textContent="Sending...";
+fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q,email:em.value.trim(),website:hp.value})})
+.then(function(r){if(!r.ok)throw new Error("bad");return r.json()})
+.then(function(){st.textContent="Got it. Thank you! We read every question and add answers to the site.";sendBtn.hidden=true;em.hidden=true})
+.catch(function(){sendBtn.disabled=false;st.textContent="That did not go through. ";st.appendChild(link(askUs(q),"Email it to us instead"));st.appendChild(document.createTextNode("."))})});
+out.appendChild(box2)})})()</script>"""
     FINDER_JS = (FINDER_TPL.replace("__D__", json.dumps([[q, u, tg, kw, "", ""] for (q, u, tg, pl, kd, kw) in ASKS] + [[a["q"], "/answers/%s/" % a["id"], "Quick answer", a["q"] + " " + a["kw"], a["a"], a["catch"]] for a in ANSWERS]).replace("</", "<\\/"))
                  .replace("__SHOWN__", str(SHOWN)).replace("__EMAIL__", EMAIL))
     pcls = {"earn":"p-earn","keep":"p-keep","grow":"p-grow","save":"p-save"}

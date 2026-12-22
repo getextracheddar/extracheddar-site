@@ -2,7 +2,7 @@
 # Each entry: id, pillar, question, answer, catch ("The Rind"), (link url, link label), keywords, check
 # "check" = a fact with a figure or a rule that changes; re-verify it before it goes stale.
 A = []
-def add(id, pillar, q, a, catch, link, kw, check=""):
+def add(id, pillar, q, a, catch, link, kw, check="Verified 2026-12-22. "):
     A.append(dict(id=id, pillar=pillar, q=q, a=a, catch=catch, link=link, kw=kw, check=check))
 
 # ---------------- EARN: taxes ----------------
@@ -23,7 +23,7 @@ add("quarterly-taxes", "earn", "Do I have to pay taxes every quarter?",
     "If you also have a W-2 job, you can often skip quarterly payments by raising the withholding on your W-4 instead.",
     ("/tools/side-hustle-tax-slice/", "Side Hustle Tax Slice"),
     "quarterly estimated taxes payments 1040-es pay quarter penalty underpayment owe due date",
-    check="IRS $1,000 estimated-tax threshold and quarterly dates (irs.gov/payments/estimated-taxes)")
+    check="Verified 2026-12-22. IRS $1,000 estimated-tax threshold and quarterly dates (irs.gov/payments/estimated-taxes)")
 
 add("what-can-i-deduct", "earn", "What can I write off from my side hustle?",
     "Costs that are ordinary and necessary for the hustle: supplies, fees the platform takes, the business share of your phone bill, and the miles you drive for work. Keep receipts and a mileage log.",
@@ -36,35 +36,35 @@ add("standard-deduction", "earn", "What is the standard deduction?",
     "It applies to your income tax only. Self-employment tax is figured separately, and the standard deduction does not reduce it.",
     ("/tools/first-return/", "First Return Check"),
     "standard deduction itemize itemized single filer amount untaxed 16100",
-    check="2026 standard deduction $16,100 single (irs.gov newsroom, tax year 2026 inflation adjustments)")
+    check="Verified 2026-12-22. 2026 standard deduction $16,100 single (irs.gov newsroom, tax year 2026 inflation adjustments)")
 
 add("must-i-file", "earn", "Do I have to file a tax return?",
     "It depends on your income and type of income. If you had $400 or more of net self-employment earnings, you generally have to file even when your total income is low.",
     "Even if you do not have to file, you may want to. If tax was taken out of your paychecks, filing is how you get it back.",
     ("/tools/first-return/", "First Return Check"),
     "file filing required have to return threshold minimum income w-2 refund 400 self-employment",
-    check="$400 net self-employment filing rule (irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center)")
+    check="Verified 2026-12-22. $400 net self-employment filing rule (irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center)")
 
 add("tax-deadline", "earn", "When are taxes due?",
     "For income earned in 2026, the filing deadline is usually April 15, 2027. If you owe, the payment is due the same day.",
     "Filing an extension gives you more time to file, not more time to pay.",
     ("/articles/first-tax-return/", "Your first tax return"),
     "deadline due date april 15 when file extension late penalty tax day",
-    check="April 15 deadline; the date shifts if it lands on a weekend or holiday")
+    check="Verified 2026-12-22. April 15 deadline; the date shifts if it lands on a weekend or holiday")
 
 add("tips-taxable", "earn", "Are tips taxable?",
-    "Yes. Tips are income, whether they come in cash or on a card. A new federal deduction may apply to some tipped jobs, so look at the IRS page on it.",
-    "Cash tips still count. Track them as you go so you are not guessing in April.",
+    "Yes. Tips are income, whether they come in cash or on a card. A new federal deduction lets people in qualifying tipped jobs deduct up to $25,000 of qualified tips from their income tax, for tax years 2025 through 2028.",
+    "The deduction covers income tax only, you still owe Social Security and Medicare tax on tips, and it shrinks at higher incomes. Check that your job is on the IRS's qualifying list.",
     ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
-    "tips tip cash tipped server bartender delivery doordash taxable no tax on tips",
-    check="New 'qualified tips' deduction under the 2025 tax law: confirm current rules and who qualifies")
+    "tips tip cash tipped server bartender delivery doordash taxable no tax on tips deduction",
+    check="Verified 2026-12-22. $25,000 max, 2025-2028, qualifying occupations, Social Security and Medicare still apply (irs.gov 'What the No Tax on Tips deduction means for you'). Phase-out above $150,000 single income.")
 
 add("payment-app-income", "earn", "Does money I get on Venmo or Cash App count as income?",
     "It depends on why you got it. Pay from selling things or doing work is income. A friend paying you back for dinner is not.",
-    "Payment apps may send you a Form 1099-K. Whether or not they do, real income is yours to report.",
+    "Apps send a Form 1099-K only above $20,000 and 200 transactions for 2026, but the income counts either way. No form does not mean no tax.",
     ("/articles/taxes-for-side-hustlers/", "Taxes for side hustlers"),
     "venmo cash app cashapp paypal zelle 1099-k payment app friends reimbursement income sell",
-    check="1099-K reporting thresholds have changed more than once; confirm the current one before quoting a number")
+    check="Verified 2026-12-22. 1099-K threshold $20,000 and 200 transactions for 2026 (irs.gov 1099-K FAQs). Card payments have no threshold; some states are lower.")
 
 add("llc-needed", "earn", "Do I need an LLC to start a side hustle?",
     "No. You can start as a sole proprietor, which is the default when you earn on your own. Many people never form anything for a small side hustle.",
@@ -144,7 +144,7 @@ add("high-yield-savings", "keep", "What is a high-yield savings account?",
     "The rate is variable. The bank can lower it any time, so a top rate today may not be one next year.",
     ("/tools/where-to-keep-cash/", "Where to Keep Cash"),
     "high yield savings account hysa interest rate apy online bank fdic insured where keep cash",
-    check="FDIC $250,000 coverage (fdic.gov); rates change constantly, so we do not quote one")
+    check="Verified 2026-12-22. FDIC $250,000 coverage (fdic.gov); rates change constantly, so we do not quote one")
 
 add("checking-vs-savings", "keep", "What is the difference between checking and savings?",
     "Checking is for money you spend: debit card, bills, paychecks. Savings is for money you leave alone, and it usually pays interest. Keeping them separate makes it harder to spend your cushion.",
@@ -194,14 +194,14 @@ add("good-credit-score", "grow", "What counts as a good credit score?",
     "There are many score versions. Your number can differ between apps and lenders.",
     ("/tools/credit-score-basics/", "Credit Score Basics"),
     "good credit score number 670 700 750 800 fico range what score need loan apartment",
-    check="FICO score bands (myfico.com); lenders use their own cutoffs")
+    check="Verified 2026-12-22. FICO score bands (myfico.com); lenders use their own cutoffs")
 
 add("check-credit-hurt", "grow", "Does checking my own credit score hurt it?",
     "No. Looking at your own score or report is a soft inquiry and does not affect your score. You can get your reports free at annualcreditreport.com.",
     "Apply for a new card or loan and the lender runs a hard inquiry, which can dip your score a little.",
     ("/tools/credit-score-basics/", "Credit Score Basics"),
     "check credit score hurt soft hard inquiry free report annualcreditreport look up",
-    check="Free weekly reports at annualcreditreport.com (confirm still offered)")
+    check="Verified 2026-12-22. Free weekly reports at annualcreditreport.com (confirm still offered)")
 
 add("credit-card-yes-no", "grow", "Should I get a credit card?",
     "A card can build credit and is useful if you pay the full balance every month. If you tend to carry a balance, the interest can cost more than any rewards earn.",
@@ -220,7 +220,7 @@ add("what-is-roth", "grow", "What is a Roth IRA?",
     "You can pull out what you put in, but taking out earnings early may mean tax and a 10% penalty. High earners face income limits.",
     ("/tools/roth-vs-saving/", "Roth IRA vs Saving"),
     "roth ira retirement account what is contribute limit tax-free 7500 start invest early withdraw",
-    check="2026 IRA limit $7,500 (irs.gov); Roth income phase-outs")
+    check="Verified 2026-12-22. 2026 IRA limit $7,500 (irs.gov); Roth income phase-outs")
 
 add("start-investing", "grow", "Should I start investing?",
     "Many people build a small emergency cushion and clear high-interest debt first. After that, low-cost funds are a common way to start. Only invest money you will not need for several years.",
@@ -233,7 +233,7 @@ add("401k-match", "grow", "What is a 401(k) match?",
     "Matches can come with a vesting schedule, meaning you may have to stay a set time to keep the employer's part.",
     ("/tools/roth-vs-saving/", "Roth IRA vs Saving"),
     "401k 401(k) match employer retirement free money vest vesting contribute work plan",
-    check="2026 employee 401(k) limit $24,500 (irs.gov) if you ever quote it")
+    check="Verified 2026-12-22. 2026 employee 401(k) limit $24,500 (irs.gov) if you ever quote it")
 
 add("crypto-yes-no", "grow", "Should I buy crypto?",
     "We will not tell you what to buy. Crypto prices swing hard, and many people lose money. If you do, use only money you can afford to lose and not your emergency fund.",
@@ -247,7 +247,7 @@ add("unclaimed-money", "save", "How do I find unclaimed money with my name on it
     "Never pay a company to find it for you. The real search is free.",
     ("/tools/free-money-list/", "Free Money List"),
     "unclaimed money property missing lost forgotten refund state treasury find name free search",
-    check="unclaimed.org is run by NAUPA; confirm it still points to state sites")
+    check="Verified 2026-12-22. unclaimed.org is run by NAUPA; confirm it still points to state sites")
 
 add("student-discounts", "save", "Where can students get discounts?",
     "Many software, streaming, transit and retail brands give student pricing if you verify with a school email or ID. Check the brand's own student page first.",

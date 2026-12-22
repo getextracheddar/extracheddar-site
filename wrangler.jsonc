@@ -1,7 +1,13 @@
 {
   "name": "extracheddar-site",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "send_email": [
+    { "name": "MAIL", "destination_address": "extracheddarhq@gmail.com" }
+  ]
 }

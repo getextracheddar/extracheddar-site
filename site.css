@@ -112,3 +112,6 @@ h2.big{font-size:clamp(30px,5.5vw,44px);margin:0 0 .3em;font-weight:800;letter-s
 .fans .fr{margin:6px 0 10px;color:var(--muted)}
 .fask{margin:16px 0 0;color:var(--muted);font-size:15px}
 .fhint{margin:-4px 0 12px;color:var(--muted)}
+.fsend{margin-top:18px;padding-top:6px;border-top:1.5px dashed var(--ink)}
+.fsend .frow .btn{cursor:pointer;font-family:var(--body)}
+.fstatus{margin:10px 0 0;color:var(--muted);font-size:15px}
