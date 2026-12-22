@@ -273,18 +273,22 @@ def build():
     SHOWN = 9
     def ask_card(n, q, u, tg, pl, kind):
         return '<a class="ask c%d" data-p="%s" href="%s"><span class="tag">%s</span><b>%s</b><i>%s &rarr;</i></a>' % (n % 4, pl, u, tg, esc(q), "1-minute tool" if kind == "tool" else "Read the article")
+    def ans_card(n, a):
+        return '<a class="ask c%d" data-p="%s" data-a="1" href="/answers/%s/"><span class="tag">Quick answer</span><b>%s</b><i>Read the answer &rarr;</i></a>' % (n % 4, a["pillar"], a["id"], esc(a["q"]))
     askhtml = ('<div class="qfilter" role="group" aria-label="Filter questions"><button type="button" class="qf on" data-f="all" aria-pressed="true">All</button>'
                + "".join('<button type="button" class="qf" data-f="%s" aria-pressed="false">%s</button>' % (k, PILLARS[k][0]) for k in PILLARS) + '</div>'
-               + '<div class="asks" id="asks">' + "".join(ask_card(n, q, u, tg, pl, kd) for n, (q, u, tg, pl, kd, kw) in enumerate(ASKS)) + '</div>'
+               + '<div class="asks" id="asks">' + "".join(ask_card(n, q, u, tg, pl, kd) for n, (q, u, tg, pl, kd, kw) in enumerate(ASKS)) + "".join(ans_card(n, a) for n, a in enumerate(ANSWERS)) + '</div>'
                + '<p class="more-row"><button type="button" class="btn" id="showall" hidden>Show all %d questions</button></p>' % len(ASKS))
     finder = ('<div class="finder"><h3>Don\'t see yours? Type it.</h3><p class="fhint">Ask in your own words. We have %d quick answers, 17 tools and a growing pile of articles.</p><form id="finder" role="search"><label class="vh" for="fq">Your question</label>'
               '<div class="frow"><input id="fq" type="search" placeholder="e.g. should I pay off my card or save?" autocomplete="off" maxlength="120">'
               '<button class="btn big" type="submit">Find it</button></div></form><div id="fres" aria-live="polite"></div><p class="fask"><a href="/answers/">Browse all %d quick answers</a></p></div>') % (len(ANSWERS), len(ANSWERS))
     FINDER_TPL = r"""<script>(function(){var D=__D__,SHOWN=__SHOWN__,EMAIL="__EMAIL__";function $(s){return document.querySelector(s)}
-var asks=$("#asks"),cards=[].slice.call(asks.children),btn=$("#showall"),mode="all",expanded=false;
-function paint(){cards.forEach(function(c,i){var ok=mode==="all"?(expanded||i<SHOWN):c.getAttribute("data-p")===mode;c.hidden=!ok});btn.hidden=!(mode==="all"&&!expanded)}
+var ALLTXT=($("#showall")||{}).textContent,asks=$("#asks"),cards=[].slice.call(asks.children),btn=$("#showall"),mode="all",expanded=false;
+function paint(){var shown=0,total=0;cards.forEach(function(c,i){var isA=c.getAttribute("data-a")==="1",ok;
+if(mode==="all"){ok=!isA&&(expanded||i<SHOWN)}else if(c.getAttribute("data-p")===mode){total++;ok=expanded||shown<12;if(ok)shown++}else ok=false;c.hidden=!ok});
+var more=mode==="all"?!expanded:(total>12&&!expanded);btn.hidden=!more;if(more)btn.textContent=mode==="all"?ALLTXT:"Show all "+total}
 btn.addEventListener("click",function(){expanded=true;paint()});
-[].forEach.call(document.querySelectorAll(".qf"),function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-f");
+[].forEach.call(document.querySelectorAll(".qf"),function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-f");expanded=false;
 [].forEach.call(document.querySelectorAll(".qf"),function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});paint()})});paint();
 var STOP="the a an and or of to for in on is are do does did how what why when where which who should can could would my me i it this that with about from have has be get your you our we there any".split(" ");
 function stem(w){if(/(x|s|ch|sh|z)es$/.test(w))return w.slice(0,-2);if(w.length>3&&/s$/.test(w)&&!/ss$/.test(w))return w.slice(0,-1);return w}
