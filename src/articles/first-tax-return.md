@@ -1,7 +1,7 @@
 title: Your First Tax Return
 description: Do you have to file, what to gather, how to file for free and the mistakes that cost first-timers money. Federal, 2026 tax year, single filers.
 date: 2026-12-05
-pillar: Taxes
+pillar: Earn
 tool: first-return
 
 Alex got a W-2 in the mail, a 1099 email from a weekend gig and a vague feeling that something was due. Alex's plan: ignore all of it and hope the IRS also forgot.
